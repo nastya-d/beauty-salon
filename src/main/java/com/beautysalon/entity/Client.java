@@ -30,16 +30,6 @@ public class Client {
     private LocalDateTime createdAt;
 
     // конструкторы + геттеры/сеттеры (Alt+Ins в IDEA — Generate)
-    public Client(Long id, String fullName, String phone, String email, LocalDate birthDate, String notes, LocalDateTime createdAt) {
-        this.id = id;
-        this.fullName = fullName;
-        this.phone = phone;
-        this.email = email;
-        this.birthDate = birthDate;
-        this.notes = notes;
-        this.createdAt = createdAt;
-    }
-
     public Long getId() {
         return id;
     }
