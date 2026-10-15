@@ -44,4 +44,9 @@ public class AuthController {
         session.invalidate();   // закрыть сессию = выйти
         return "redirect:/login";
     }
+
+    @GetMapping("/reports")
+    public String reportsStub() {
+        return "reports";
+    }
 }
