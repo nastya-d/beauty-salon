@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Новая услуга</title></head>
+<body>
+<h1>Новая услуга</h1>
+<form th:action="@{/services}" th:object="${service}" method="post">
+    <p>Название: <input type="text" th:field="*{name}" required></p>
+    <p>Цена: <input type="number" th:field="*{price}"></p>
+    <p>Длительность: <input type="number" th:field="*{durationMin}"></p>
+    <p>Тип процедуры:
+        <select th:field="*{typeId}">
+            <option th:each="t : ${types}"
+                    th:value="${t.id}"
+                    th:text="${t.name} + ' (' + ${t.percentRate} + '%)'"></option>
+        </select>
+    </p>
+    <button type="submit">Сохранить</button>
+</form>
+</body>
+</html>

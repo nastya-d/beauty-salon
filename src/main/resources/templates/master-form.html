@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Новый мастер</title></head>
+<body>
+<h1>Новый мастер</h1>
+<form th:action="@{/masters}" th:object="${master}" method="post">
+    <p>ФИО: <input type="text" th:field="*{fullName}" required></p>
+    <p>Телефон: <input type="text" th:field="*{phone}" required></p>
+    <p>Профиль: <input type="text" th:field="*{specialization}"></p>
+    <input type="date" th:field="*{hiredDate}">
+    <button type="submit">Сохранить</button>
+</form>
+</body>
+</html>
