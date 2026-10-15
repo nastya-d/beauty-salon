@@ -6,6 +6,10 @@
 </head>
 <body>
 <h1>Клиенты салона</h1>
+<p th:if="${session.currentUser != null}">
+    Вы вошли как: <b th:text="${session.currentUser.fullName}"></b>
+    <a href="/logout">Выйти</a>
+</p>
 <p><a href="/clients/new">+ Добавить клиента</a></p>
 <table border="1" cellpadding="8">
     <tr>
