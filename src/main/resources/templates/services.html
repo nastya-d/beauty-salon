@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Услуги</title></head>
+<body>
+<h1>Услуги</h1>
+<table border="1" cellpadding="8">
+    <tr><th>ID</th><th>Название</th><th>Категория</th><th>Цена</th><th>Длительность</th></tr>
+    <tr th:each="s : ${services}">
+        <td th:text="${s.id}"></td>
+        <td th:text="${s.name}"></td>
+        <td th:text="${s.category}"></td>
+        <td th:text="${#numbers.formatDecimal(s.price, 1, 2)}"></td>
+        <td th:text="${s.durationMin}"></td>
+    </tr>
+</table>
+</body>
+</html>
