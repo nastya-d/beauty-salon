@@ -4,7 +4,10 @@ import com.beautysalon.entity.Appointment;
 import com.beautysalon.entity.Master;
 import com.beautysalon.enums.AppointmentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -13,4 +16,13 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     // Spring Data сам построит: WHERE master_id=? AND status=? AND appt_datetime BETWEEN ? AND ?
     List<Appointment> findByMasterAndStatusAndApptDatetimeBetween(
             Master master, AppointmentStatus status, LocalDateTime from, LocalDateTime to);
+
+    @Query("SELECT SUM(a.priceFact * pt.percentRate / 100) " +
+            "FROM Appointment a JOIN a.service s JOIN s.type pt " +
+            "WHERE a.master = :master AND a.status = :status " +
+            "AND a.apptDatetime >= :from AND a.apptDatetime < :to")
+    BigDecimal sumPercentForMaster(@Param("master") Master master,
+                                   @Param("status") AppointmentStatus status,
+                                   @Param("from") LocalDateTime from,
+                                   @Param("to") LocalDateTime to);
 }

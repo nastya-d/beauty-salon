@@ -7,6 +7,7 @@
     <p>ФИО: <input type="text" th:field="*{fullName}" required></p>
     <p>Телефон: <input type="text" th:field="*{phone}" required></p>
     <p>Профиль: <input type="text" th:field="*{specialization}"></p>
+    <p>Оклад: <input type="number" step="0.01" th:field="*{baseSalary}" required></p>
     <input type="date" th:field="*{hiredDate}">
     <button type="submit">Сохранить</button>
 </form>

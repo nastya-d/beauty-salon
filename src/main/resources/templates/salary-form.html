@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Расчёт зарплаты</title></head>
+<body>
+<h1>Расчёт зарплаты</h1>
+<form th:action="@{/salaries/calculate}" method="post">
+    <p>Мастер:
+        <select name="masterId">
+            <option th:each="m : ${masters}" th:value="${m.id}" th:text="${m.fullName}"></option>
+        </select>
+    </p>
+    <p>Период: <input type="month" name="period" required></p>
+    <button type="submit">Рассчитать</button>
+    <p th:if="${error}" th:text="${error}" style="color: red"></p>
+</form>
+<p><a href="/salaries">← К ведомости</a></p>
+</body>
+</html>

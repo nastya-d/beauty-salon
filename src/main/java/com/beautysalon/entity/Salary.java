@@ -12,8 +12,9 @@ public class Salary {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "master_id", nullable = false)
-    private Long masterId;
+    @ManyToOne
+    @JoinColumn(name = "master_id", nullable = false)
+    private Master master;
 
     @Column(nullable = false, length = 7)
     private String period;
@@ -39,17 +40,9 @@ public class Salary {
         this.id = id;
     }
 
-    public Long getMasterId() {
-        return masterId;
-    }
+    public void setMaster(Master master) { this.master = master;}
 
-    public void setMasterId(Long masterId) {
-        this.masterId = masterId;
-    }
-
-    public String getPeriod() {
-        return period;
-    }
+    public String getPeriod() { return period;}
 
     public void setPeriod(String period) {
         this.period = period;
@@ -86,4 +79,5 @@ public class Salary {
     public void setPaidAt(LocalDateTime paidAt) {
         this.paidAt = paidAt;
     }
+
 }

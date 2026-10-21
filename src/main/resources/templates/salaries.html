@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Зарплаты</title></head>
+<body>
+<h1>Ведомость зарплат</h1>
+<p><a href="/salaries/new">+ Рассчитать зарплату</a></p>
+<table border="1" cellpadding="8">
+    <tr><th>Мастер</th><th>Период</th><th>Оклад</th><th>Процент</th><th>Итого</th><th>Статус</th><th></th></tr>
+    <tr th:each="s : ${salaries}">
+        <td th:text="${s.master.fullName}"></td>
+        <td th:text="${s.period}"></td>
+        <td th:text="${s.baseAmount}"></td>
+        <td th:text="${s.percentAmount}"></td>
+        <td><b th:text="${s.total}"></b></td>
+        <td>
+            <span th:if="${s.paidAt == null}" style="color: red">не выплачена</span>
+            <span th:if="${s.paidAt != null}" style="color: green">выплачена</span>
+        </td>
+        <td>
+            <form th:if="${s.paidAt == null}"
+                  th:action="@{/salaries/{id}/pay(id=${s.id})}" method="post">
+                <button type="submit">Выплатить</button>
+            </form>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

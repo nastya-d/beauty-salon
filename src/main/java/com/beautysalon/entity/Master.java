@@ -1,6 +1,8 @@
 package com.beautysalon.entity;
 
 import jakarta.persistence.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -24,6 +26,9 @@ public class Master {
 
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
+
+    @Column(name = "base_salary", nullable = false)
+    private BigDecimal baseSalary = new BigDecimal("20000");
 
     // getters/setters
     public Long getId() {
@@ -72,5 +77,13 @@ public class Master {
 
     public void setActive(Boolean active) {
         isActive = active;
+    }
+
+    public BigDecimal getBaseSalary() {
+        return baseSalary;
+    }
+
+    public void setBaseSalary(BigDecimal baseSalary) {
+        this.baseSalary = baseSalary;
     }
 }
