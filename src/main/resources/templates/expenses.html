@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Расходы</title></head>
+<body>
+<h1>Расходы салона</h1>
+<p><a href="/expenses/new">+ Новый расход</a></p>
+<table border="1" cellpadding="8">
+    <tr><th>Дата</th><th>Категория</th><th>Сумма</th><th>Комментарий</th></tr>
+    <tr th:each="e : ${expenses}">
+        <td th:text="${e.expDate}"></td>
+        <td th:text="${e.category}"></td>
+        <td th:text="${e.amount}"></td>
+        <td th:text="${e.comment}"></td>
+    </tr>
+</table>
+</body>
+</html>

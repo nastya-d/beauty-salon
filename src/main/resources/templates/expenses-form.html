@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Новый расход</title></head>
+<body>
+<h1>Новый расход</h1>
+<form th:action="@{/expenses}" method="post">
+    <p>Категория: <input type="text" name="category" placeholder="Аренда / Материалы / Коммуналка" required></p>
+    <p>Сумма: <input type="number" step="0.01" name="amount" required> руб.</p>
+    <p>Дата: <input type="date" name="expDate" required></p>
+    <p>Комментарий: <input type="text" name="comment"></p>
+    <button type="submit">Сохранить</button>
+    <p th:if="${error}" th:text="${error}" style="color: red"></p>
+</form>
+<p><a href="/expenses">← К списку расходов</a></p>
+</body>
+</html>
