@@ -8,9 +8,8 @@
     <p>Цена: <input type="number" th:field="*{price}"></p>
     <p>Длительность: <input type="number" th:field="*{durationMin}"></p>
     <p>Тип процедуры:
-        <select th:field="*{typeId}">
-            <option th:each="t : ${types}"
-                    th:value="${t.id}"
+        <select th:field="*{type.id}">
+            <option th:each="t : ${types}" th:value="${t.id}"
                     th:text="${t.name} + ' (' + ${t.percentRate} + '%)'"></option>
         </select>
     </p>

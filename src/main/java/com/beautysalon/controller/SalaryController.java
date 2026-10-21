@@ -7,6 +7,7 @@ import com.beautysalon.service.SalaryService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
 
@@ -57,6 +58,16 @@ public class SalaryController {
         if (salary.getPaidAt() == null) {
             salary.setPaidAt(LocalDateTime.now());
             salaryRepository.save(salary);
+        }
+        return "redirect:/salaries";
+    }
+
+    @PostMapping("/salaries/{id}/recalculate")
+    public String recalculate(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            salaryService.recalculate(id);
+        } catch (IllegalStateException e) {
+            ra.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/salaries";
     }

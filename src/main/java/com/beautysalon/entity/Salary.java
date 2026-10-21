@@ -40,6 +40,10 @@ public class Salary {
         this.id = id;
     }
 
+    public Master getMaster() {
+        return master;
+    }
+
     public void setMaster(Master master) { this.master = master;}
 
     public String getPeriod() { return period;}

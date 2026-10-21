@@ -19,8 +19,9 @@ public class SalonService {
     @Column(nullable = false)
     private BigDecimal price;
 
-    @Column(name = "type_id", nullable = false)
-    private Long typeId;
+    @ManyToOne
+    @JoinColumn(name = "type_id", nullable = false)
+    private ProcedureType type;
 
     @Column(name = "duration_min", nullable = false)
     private Integer durationMin;
@@ -61,12 +62,12 @@ public class SalonService {
         this.price = price;
     }
 
-    public Long getTypeId() {
-        return typeId;
+    public ProcedureType getType() {
+        return type;
     }
 
-    public void setTypeId(Long typeId) {
-        this.typeId = typeId;
+    public void setType(ProcedureType type) {
+        this.type = type;
     }
 
     public Integer getDurationMin() {

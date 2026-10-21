@@ -37,7 +37,7 @@ public class ServiceController {
     public String createService(@ModelAttribute SalonService service) {
         // если категория не заполнена вручную — берём название выбранного типа
         if (service.getCategory() == null || service.getCategory().isBlank()) {
-            procedureTypeRepository.findById(service.getTypeId())
+            procedureTypeRepository.findById(service.getType().getId())
                     .ifPresent(type -> service.setCategory(type.getName()));
         }
         serviceRepository.save(service);

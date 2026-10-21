@@ -4,6 +4,7 @@
 <body>
 <h1>Ведомость зарплат</h1>
 <p><a href="/salaries/new">+ Рассчитать зарплату</a></p>
+<p th:if="${error}" th:text="${error}" style="color: red"></p>
 <table border="1" cellpadding="8">
     <tr><th>Мастер</th><th>Период</th><th>Оклад</th><th>Процент</th><th>Итого</th><th>Статус</th><th></th></tr>
     <tr th:each="s : ${salaries}">
@@ -20,6 +21,10 @@
             <form th:if="${s.paidAt == null}"
                   th:action="@{/salaries/{id}/pay(id=${s.id})}" method="post">
                 <button type="submit">Выплатить</button>
+            </form>
+            <form th:if="${s.paidAt == null}"
+                  th:action="@{/salaries/{id}/recalculate(id=${s.id})}" method="post" style="display:inline">
+                <button type="submit">Перерассчитать</button>
             </form>
         </td>
     </tr>

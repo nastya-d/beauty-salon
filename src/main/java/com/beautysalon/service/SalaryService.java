@@ -7,6 +7,7 @@ import com.beautysalon.repository.AppointmentRepository;
 import com.beautysalon.repository.MasterRepository;
 import com.beautysalon.repository.SalaryRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -55,5 +56,28 @@ public class SalaryService {
         salary.setTotal(master.getBaseSalary().add(percent));
         salary.setPaidAt(null);          // начислена, но не выплачена
         return salaryRepository.save(salary);
+    }
+
+    @Transactional
+    public void recalculate(Long salaryId) {
+        Salary salary = salaryRepository.findById(salaryId).orElseThrow();
+
+        if (salary.getPaidAt() != null) {
+            throw new IllegalStateException("Выплаченная зарплата не подлежит перерасчёту");
+        }
+
+        YearMonth ym = YearMonth.parse(salary.getPeriod());
+        LocalDateTime from = ym.atDay(1).atStartOfDay();
+        LocalDateTime to = ym.plusMonths(1).atDay(1).atStartOfDay();
+
+        BigDecimal percent = appointmentRepository.sumPercentForMaster(
+                salary.getMaster(), AppointmentStatus.completed, from, to);
+        if (percent == null) {
+            percent = BigDecimal.ZERO;
+        }
+
+        salary.setPercentAmount(percent);
+        salary.setTotal(salary.getBaseAmount().add(percent));
+        salaryRepository.save(salary);
     }
 }
