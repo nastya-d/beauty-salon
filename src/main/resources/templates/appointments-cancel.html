@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Отмена записи</title></head>
+<body>
+<h1>Отмена записи</h1>
+<p>Клиент: <b th:text="${appointment.client.fullName}"></b></p>
+<p>Услуга: <b th:text="${appointment.service.name}"></b></p>
+<p>Дата: <b th:text="${appointment.apptDatetimeFormatted}"></b></p>
+<form th:action="@{/appointments/{id}/cancel(id=${appointment.id})}" method="post">
+    <p>Причина: <input type="text" name="reason" required></p>
+    <button type="submit">Отменить запись</button>
+</form>
+<p><a href="/appointments">← К списку записей</a></p>
+</body>
+</html>

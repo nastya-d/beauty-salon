@@ -14,8 +14,9 @@
         <td th:text="${a.priceFact}"></td>
         <td th:text="${a.status}"></td>
         <td>
-            <a th:if="${a.status.name() == 'booked'}"
-               th:href="@{/appointments/{id}/pay(id=${a.id})}">Оплатить</a>
+            <a th:if="${a.status.name() == 'booked'}" th:href="@{/appointments/{id}/pay(id=${a.id})}">Оплатить</a>
+            <a th:if="${a.status.name() == 'booked'}" th:href="@{/appointments/{id}/edit(id=${a.id})}">Перенести</a>
+            <a th:if="${a.status.name() == 'booked'}" th:href="@{/appointments/{id}/cancel(id=${a.id})}">Отменить</a>
         </td>
     </tr>
 </table>

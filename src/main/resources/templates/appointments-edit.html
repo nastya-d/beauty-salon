@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Перенос записи</title></head>
+<body>
+<h1>Перенос записи</h1>
+<p>Клиент: <b th:text="${appointment.client.fullName}"></b></p>
+<p>Мастер: <b th:text="${appointment.master.fullName}"></b></p>
+<p>Услуга: <b th:text="${appointment.service.name}"></b></p>
+<form th:action="@{/appointments/{id}/edit(id=${appointment.id})}" method="post">
+    <p>Новая дата и время: <input type="datetime-local" name="apptDatetime" required></p>
+    <button type="submit">Перенести</button>
+    <p th:if="${error}" th:text="${error}" style="color: red"></p>
+</form>
+<p><a href="/appointments">← К списку записей</a></p>
+</body>
+</html>

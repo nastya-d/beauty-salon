@@ -89,4 +89,62 @@ public class AppointmentController {
         model.addAttribute("masters", masterRepository.findAll());
         model.addAttribute("services", serviceRepository.findAll());
     }
+
+    @GetMapping("/appointments/{id}/cancel")
+    public String cancelForm(@PathVariable Long id, Model model) {
+        Appointment appointment = appointmentRepository.findById(id).orElseThrow();
+        if (appointment.getStatus() != AppointmentStatus.booked) {
+            return "redirect:/appointments";   // отменить можно только booked
+        }
+        model.addAttribute("appointment", appointment);
+        return "appointment-cancel";
+    }
+
+    @PostMapping("/appointments/{id}/cancel")
+    public String doCancel(@PathVariable Long id, @RequestParam String reason) {
+        Appointment appointment = appointmentRepository.findById(id).orElseThrow();
+        appointment.setStatus(AppointmentStatus.cancelled);
+        appointment.setCancelReason(reason);
+        appointmentRepository.save(appointment);   // ничего не удаляется — только статус!
+        return "redirect:/appointments";
+    }
+
+    @GetMapping("/appointments/{id}/edit")
+    public String editForm(@PathVariable Long id, Model model) {
+        Appointment appointment = appointmentRepository.findById(id).orElseThrow();
+        model.addAttribute("appointment", appointment);
+        return "appointment-edit";
+    }
+
+    @PostMapping("/appointments/{id}/edit")
+    public String doEdit(@PathVariable Long id,
+                         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+                         LocalDateTime apptDatetime,
+                         Model model) {
+        Appointment appointment = appointmentRepository.findById(id).orElseThrow();
+
+        // проверка занятости — но БЕЗ учёта самой себя
+        LocalDateTime dayStart = apptDatetime.toLocalDate().atStartOfDay();
+        List<Appointment> booked = appointmentRepository
+                .findByMasterAndStatusAndApptDatetimeBetween(
+                        appointment.getMaster(), AppointmentStatus.booked, dayStart, dayStart.plusDays(1));
+
+        LocalDateTime newEnd = apptDatetime.plusMinutes(appointment.getService().getDurationMin());
+        boolean busy = booked.stream()
+                .filter(a -> !a.getId().equals(id))   // ← ключевая строка: исключаем саму запись
+                .anyMatch(a -> {
+                    LocalDateTime aEnd = a.getApptDatetime().plusMinutes(a.getService().getDurationMin());
+                    return apptDatetime.isBefore(aEnd) && a.getApptDatetime().isBefore(newEnd);
+                });
+
+        if (busy) {
+            model.addAttribute("error", "Мастер занят в это время");
+            model.addAttribute("appointment", appointment);
+            return "appointment-edit";
+        }
+
+        appointment.setApptDatetime(apptDatetime);
+        appointmentRepository.save(appointment);
+        return "redirect:/appointments";
+    }
 }
