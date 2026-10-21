@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Записи</title></head>
+<body>
+<h1>Записи</h1>
+<p><a href="/appointments/new">+ Новая запись</a></p>
+<table border="1" cellpadding="8">
+    <tr><th>Дата и время</th><th>Клиент</th><th>Мастер</th><th>Услуга</th><th>Цена</th><th>Статус</th></tr>
+    <tr th:each="a : ${appointments}">
+        <td th:text="${a.apptDatetime}"></td>
+        <td th:text="${a.client.fullName}"></td>
+        <td th:text="${a.master.fullName}"></td>
+        <td th:text="${a.service.name}"></td>
+        <td th:text="${a.priceFact}"></td>
+        <td th:text="${a.status}"></td>
+    </tr>
+</table>
+</body>
+</html>

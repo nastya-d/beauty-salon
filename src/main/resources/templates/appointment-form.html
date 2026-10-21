@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Новая запись</title></head>
+<body>
+<h1>Запись на процедуру</h1>
+<form th:action="@{/appointments}" method="post">
+    <p>Клиент:
+        <select name="clientId">
+            <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.fullName}"></option>
+        </select>
+    </p>
+    <p>Мастер:
+        <select name="masterId">
+            <option th:each="m : ${masters}" th:value="${m.id}" th:text="${m.fullName}"></option>
+        </select>
+    </p>
+    <p>Услуга:
+        <select name="serviceId">
+            <option th:each="s : ${services}" th:value="${s.id}"
+                    th:text="${s.name} + ' (' + ${s.price} + ' руб., ' + ${s.durationMin} + ' мин)'"></option>
+        </select>
+    </p>
+    <p>Дата и время: <input type="datetime-local" name="apptDatetime" required></p>
+    <button type="submit">Записать</button>
+    <p th:if="${error}" th:text="${error}" style="color: red"></p>
+</form>
+<p><a href="/appointments">← К списку записей</a></p>
+</body>
+</html>
