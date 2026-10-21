@@ -4,6 +4,7 @@ import com.beautysalon.enums.AppointmentStatus;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Entity
 @Table(name = "appointments")
@@ -101,5 +102,10 @@ public class Appointment {
 
     public void setCancelReason(String cancelReason) {
         this.cancelReason = cancelReason;
+    }
+
+    public String getApptDatetimeFormatted() {
+        return apptDatetime == null ? ""
+                : apptDatetime.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
     }
 }

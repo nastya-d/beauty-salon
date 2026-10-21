@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Оплата визита</title></head>
+<body>
+<h1>Оплата визита</h1>
+<form th:action="@{/appointments/{id}/pay(id=${appointment.id})}" method="post">
+    <p>Клиент: <b th:text="${appointment.client.fullName}"></b></p>
+    <p>Мастер: <b th:text="${appointment.master.fullName}"></b></p>
+    <p>Услуга: <b th:text="${appointment.service.name}"></b></p>
+    <p>Сумма: <input type="number" step="0.01" min="0" name="amount"
+                     th:value="${appointment.priceFact}" required> руб.</p>
+    <p>Способ оплаты:
+        <select name="method">
+            <option value="cash">Наличные</option>
+            <option value="card">Карта</option>
+        </select>
+    </p>
+    <button type="submit">Провести оплату</button>
+    <p th:if="${error}" th:text="${error}" style="color: red"></p>
+</form>
+<p><a href="/appointments">← К списку записей</a></p>
+</body>
+</html>
