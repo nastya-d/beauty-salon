@@ -1,9 +1,59 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Отчёты</title></head>
+<head>
+    <meta charset="UTF-8">
+    <title>Отчёты и диаграммы</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
 <body>
-<h1>Отчёты и диаграммы</h1>
-<p>Раздел в разработке — здесь будет дашборд директора.</p>
-<a href="/clients">← Назад</a>
+<h1>Финансовый дашборд</h1>
+
+<h2>Доходы по месяцам</h2>
+<canvas id="incomeChart" width="600" height="250"></canvas>
+
+<h2>Структура расходов</h2>
+<canvas id="expenseChart" width="600" height="250"></canvas>
+
+<h2>Зарплаты мастеров</h2>
+<canvas id="salaryChart" width="600" height="250"></canvas>
+
+<h2>Топ-5 мастеров по выручке</h2>
+<table border="1" cellpadding="8">
+    <tr><th>Мастер</th><th>Выручка</th></tr>
+    <tr th:each="m : ${topMasters}">
+        <td th:text="${m[0]}"></td>
+        <td th:text="${m[1]}"></td>
+    </tr>
+</table>
+
+<h2>Топ-5 услуг по выручке</h2>
+<table border="1" cellpadding="8">
+    <tr><th>Услуга</th><th>Выручка</th></tr>
+    <tr th:each="s : ${topServices}">
+        <td th:text="${s[0]}"></td>
+        <td th:text="${s[1]}"></td>
+    </tr>
+</table>
+
+<p><a href="/clients">← Назад</a></p>
+
+<script>
+    function drawChart(canvasId, url, label, type) {
+        fetch(url)
+            .then(r => r.json())
+            .then(rows => {
+                new Chart(document.getElementById(canvasId), {
+                    type: type,
+                    data: {
+                        labels: rows.map(r => r[0]),
+                        datasets: [{ label: label, data: rows.map(r => r[1]) }]
+                    }
+                });
+            });
+    }
+    drawChart('incomeChart',  '/api/reports/income-by-month',     'Доходы, руб.', 'bar');
+    drawChart('expenseChart','/api/reports/expenses-by-category','Расходы, руб.','pie');
+    drawChart('salaryChart', '/api/reports/salaries-by-master',  'Зарплаты, руб.','bar');
+</script>
 </body>
 </html>

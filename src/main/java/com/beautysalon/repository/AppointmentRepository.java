@@ -25,4 +25,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
                                    @Param("status") AppointmentStatus status,
                                    @Param("from") LocalDateTime from,
                                    @Param("to") LocalDateTime to);
+
+    @Query("SELECT a.master.fullName, SUM(a.priceFact) FROM Appointment a " +
+            "WHERE a.status = :status GROUP BY a.master.fullName ORDER BY SUM(a.priceFact) DESC")
+    List<Object[]> revenueByMaster(@Param("status") AppointmentStatus status);
+
+    @Query("SELECT a.service.name, SUM(a.priceFact) FROM Appointment a " +
+            "WHERE a.status = :status GROUP BY a.service.name ORDER BY SUM(a.priceFact) DESC")
+    List<Object[]> revenueByService(@Param("status") AppointmentStatus status);
 }

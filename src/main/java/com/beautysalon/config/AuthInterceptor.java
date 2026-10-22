@@ -31,7 +31,8 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
 
         // 3. Разделы только для директора (дашборд, управление пользователями)
-        boolean directorOnly = path.startsWith("/reports") || path.startsWith("/users");
+        boolean directorOnly = path.startsWith("/reports") || path.startsWith("/users")
+                || path.startsWith("/api/reports");
         if (directorOnly && user.getRole() != Role.DIRECTOR) {
             response.sendRedirect("/clients");   // админу туда нельзя
             return false;
