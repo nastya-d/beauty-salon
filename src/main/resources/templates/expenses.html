@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Расходы</title></head>
+<head><meta charset="UTF-8"><title>Расходы</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
 <body>
+<div th:replace="~{fragments :: navbar}"></div>
 <h1>Расходы салона</h1>
-<p><a href="/expenses/new">+ Новый расход</a></p>
+<div class="container" th:replace="~{fragments :: filterBar(@{/expenses/new}, '+ Добавить расход')}"></div>
 <table border="1" cellpadding="8">
     <tr><th>Дата</th><th>Категория</th><th>Сумма</th><th>Комментарий</th></tr>
     <tr th:each="e : ${expenses}">
@@ -13,5 +14,7 @@
         <td th:text="${e.comment}"></td>
     </tr>
 </table>
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: filterScript}"></div>
 </body>
 </html>

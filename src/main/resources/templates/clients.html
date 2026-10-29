@@ -3,24 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <title>Клиенты</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<div th:replace="~{fragments :: navbar}"></div>
 <h1>Клиенты салона</h1>
-<p th:if="${session.currentUser != null}">
-    Вы вошли как: <b th:text="${session.currentUser.fullName}"></b>
-    <a href="/logout">Выйти</a>
-</p>
-<p><a href="/clients/new">+ Добавить клиента</a></p>
+<div class="container" th:replace="~{fragments :: filterBar(@{/clients/new}, '+ Добавить клиента')}"></div>
 <table border="1" cellpadding="8">
     <tr>
-        <th>ID</th><th>Имя</th><th>Телефон</th><th>Email</th>
+        <th>Имя</th><th>Телефон</th><th>Email</th><th>Дата рождения</th><th>Примечание</th><th>Действия</th>
     </tr>
     <tr th:each="c : ${clients}">
-        <td th:text="${c.id}"></td>
         <td th:text="${c.fullName}"></td>
         <td th:text="${c.phone}"></td>
         <td th:text="${c.email}"></td>
+        <td th:text="${c.birthDate != null ? #temporals.format(c.birthDate, 'dd.MM.yyyy') : '—'}"></td>
+        <td class="note" th:text="${c.notes}"></td>
+        <td class="actions">
+            <a th:href="@{/clients/{id}/edit(id=${c.id})}">Редактировать</a>
+            <form th:action="@{/clients/{id}/delete(id=${c.id})}" method="post" class="inline-form"
+                  onsubmit="return confirm('Деактивировать клиента?')">
+                <button type="submit">Удалить</button>
+            </form>
+        </td>
     </tr>
 </table>
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: filterScript}"></div>
 </body>
 </html>

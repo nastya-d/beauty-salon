@@ -1,19 +1,24 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Новая услуга</title></head>
+<head><meta charset="UTF-8"><title>Новая услуга</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
 <body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container"></div>
 <h1>Новая услуга</h1>
-<form th:action="@{/services}" th:object="${service}" method="post">
+<form th:action="${service.id == null} ? @{/services} : @{/services/{id}/edit(id=${service.id})}"
+      method="post" th:object="${service}">
     <p>Название: <input type="text" th:field="*{name}" required></p>
     <p>Цена: <input type="number" th:field="*{price}"></p>
     <p>Длительность: <input type="number" th:field="*{durationMin}"></p>
     <p>Тип процедуры:
-        <select th:field="*{type.id}">
-            <option th:each="t : ${types}" th:value="${t.id}"
-                    th:text="${t.name} + ' (' + ${t.percentRate} + '%)'"></option>
+        <select name="type.id" required>
+            <option value="" disabled th:selected="${service.type == null}">Выберите тип</option>
+            <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.name}"
+                    th:selected="${service.type != null and service.type.id == t.id}"></option>
         </select>
     </p>
     <button type="submit">Сохранить</button>
 </form>
+<div th:replace="~{fragments :: footer}"></div>
 </body>
 </html>

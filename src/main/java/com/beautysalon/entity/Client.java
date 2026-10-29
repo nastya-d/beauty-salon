@@ -29,6 +29,9 @@ public class Client {
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = true;
+
     // конструкторы + геттеры/сеттеры (Alt+Ins в IDEA — Generate)
     public Long getId() {
         return id;
@@ -84,5 +87,13 @@ public class Client {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Boolean getActive() {
+        return isActive;
+    }
+
+    public void setActive(Boolean active) {
+        isActive = active;
     }
 }

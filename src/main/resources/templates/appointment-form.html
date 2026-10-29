@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Новая запись</title></head>
+<head><meta charset="UTF-8"><title>Новая запись</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
 <body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container"></div>
 <h1>Запись на процедуру</h1>
 <form th:action="@{/appointments}" method="post">
     <p>Клиент:
@@ -25,5 +27,6 @@
     <p th:if="${error}" th:text="${error}" style="color: red"></p>
 </form>
 <p><a href="/appointments">← К списку записей</a></p>
+<div th:replace="~{fragments :: footer}"></div>
 </body>
 </html>

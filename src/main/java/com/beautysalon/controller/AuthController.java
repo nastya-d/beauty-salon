@@ -36,7 +36,7 @@ public class AuthController {
         User user = result.get();
         session.setAttribute("currentUser", user);   // запоминаем, кто вошёл
         // позже: директор уйдёт на дашборд, админ — на записи
-        return "redirect:/clients";
+        return "redirect:/";
     }
 
     @GetMapping("/logout")

@@ -6,11 +6,10 @@ import com.beautysalon.repository.MasterRepository;
 import com.beautysalon.repository.ProcedureTypeRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Controller
 public class MasterController {
@@ -24,8 +23,12 @@ public class MasterController {
     }
 
     @GetMapping("/masters")
-    public String mastersPage(Model model) {
-        model.addAttribute("masters", masterRepository.findAll());
+    public String mastersPage(@RequestParam(required = false) String search, Model model) {
+        List<Master> masters = (search == null || search.isBlank())
+                ? masterRepository.findByIsActiveTrue()
+                : masterRepository.findByFullNameContainingIgnoreCase(search);
+        model.addAttribute("masters", masterRepository.findAllByOrderByIdDesc());
+        model.addAttribute("search", search);
         return "masters";
     }
 
@@ -45,6 +48,27 @@ public class MasterController {
             procedureTypeRepository.save(newType);
         }
         masterRepository.save(master);
+        return "redirect:/masters";
+    }
+
+    @GetMapping("/masters/{id}/edit")
+    public String editMasterForm(@PathVariable Long id, Model model) {
+        model.addAttribute("master", masterRepository.findById(id).orElseThrow());
+        return "master-form";
+    }
+
+    @PostMapping("/masters/{id}/edit")
+    public String updateMaster(@PathVariable Long id, @ModelAttribute Master form) {
+        form.setId(id);
+        masterRepository.save(form);
+        return "redirect:/masters";
+    }
+
+    @PostMapping("/masters/{id}/delete")
+    public String deactivateMaster(@PathVariable Long id) {
+        Master c = masterRepository.findById(id).orElseThrow();
+        c.setActive(false);
+        masterRepository.save(c);
         return "redirect:/masters";
     }
 }

@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 
 @Controller
 public class SalaryController {
@@ -27,8 +29,10 @@ public class SalaryController {
     }
 
     @GetMapping("/salaries")
-    public String list(Model model) {
-        model.addAttribute("salaries", salaryRepository.findAllByOrderByPeriodDesc());
+    public String salariesPage(Model model) {
+        List<Salary> list = salaryRepository.findAllByOrderByIdDesc();
+        list.sort(Comparator.comparing(s -> s.getPaidAt() != null));
+        model.addAttribute("salaries", list);
         return "salaries";
     }
 
@@ -68,6 +72,15 @@ public class SalaryController {
             salaryService.recalculate(id);
         } catch (IllegalStateException e) {
             ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/salaries";
+    }
+
+    @PostMapping("/salaries/{id}/delete")
+    public String deleteSalary(@PathVariable Long id) {
+        Salary s = salaryRepository.findById(id).orElseThrow();
+        if (s.getPaidAt() == null) {
+            salaryRepository.delete(s);
         }
         return "redirect:/salaries";
     }

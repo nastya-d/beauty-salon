@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Отмена записи</title></head>
+<head><meta charset="UTF-8"><title>Отмена записи</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
 <body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container"></div>
 <h1>Отмена записи</h1>
 <p>Клиент: <b th:text="${appointment.client.fullName}"></b></p>
 <p>Услуга: <b th:text="${appointment.service.name}"></b></p>
@@ -11,5 +13,6 @@
     <button type="submit">Отменить запись</button>
 </form>
 <p><a href="/appointments">← К списку записей</a></p>
+<div th:replace="~{fragments :: footer}"></div>
 </body>
 </html>

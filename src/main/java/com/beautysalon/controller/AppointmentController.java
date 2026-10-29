@@ -7,8 +7,10 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 @Controller
@@ -30,8 +32,10 @@ public class AppointmentController {
     }
 
     @GetMapping("/appointments")
-    public String list(Model model) {
-        model.addAttribute("appointments", appointmentRepository.findAll());
+    public String appointmentsPage(Model model) {
+        List<Appointment> list = appointmentRepository.findAllByOrderByApptDatetimeDesc();
+        list.sort(Comparator.comparing(a -> a.getStatus() != AppointmentStatus.booked));
+        model.addAttribute("appointments", list);
         return "appointments";
     }
 
@@ -113,38 +117,51 @@ public class AppointmentController {
     public String editForm(@PathVariable Long id, Model model) {
         Appointment appointment = appointmentRepository.findById(id).orElseThrow();
         model.addAttribute("appointment", appointment);
+        model.addAttribute("clients", clientRepository.findAll());
+        model.addAttribute("masters", masterRepository.findAll());
+        model.addAttribute("services", serviceRepository.findAll());
         return "appointment-edit";
     }
 
     @PostMapping("/appointments/{id}/edit")
     public String doEdit(@PathVariable Long id,
-                         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-                         LocalDateTime apptDatetime,
-                         Model model) {
-        Appointment appointment = appointmentRepository.findById(id).orElseThrow();
+                         @RequestParam Long clientId,
+                         @RequestParam Long masterId,
+                         @RequestParam Long serviceId,
+                         @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm") LocalDateTime apptDatetime,
+                         RedirectAttributes redirect) {
 
-        // проверка занятости — но БЕЗ учёта самой себя
+        Appointment a = appointmentRepository.findById(id).orElseThrow();
+        Client client = clientRepository.findById(clientId).orElseThrow();
+        Master master = masterRepository.findById(masterId).orElseThrow();
+        SalonService service = serviceRepository.findById(serviceId).orElseThrow();
+
+        // Все записи мастера за этот день (метод из репозитория, 4 параметра)
         LocalDateTime dayStart = apptDatetime.toLocalDate().atStartOfDay();
-        List<Appointment> booked = appointmentRepository
-                .findByMasterAndStatusAndApptDatetimeBetween(
-                        appointment.getMaster(), AppointmentStatus.booked, dayStart, dayStart.plusDays(1));
+        LocalDateTime dayEnd = dayStart.plusDays(1);
+        List<Appointment> dayAppointments = appointmentRepository
+                .findByMasterAndStatusAndApptDatetimeBetween(master, AppointmentStatus.booked, dayStart, dayEnd);
 
-        LocalDateTime newEnd = apptDatetime.plusMinutes(appointment.getService().getDurationMin());
-        boolean busy = booked.stream()
-                .filter(a -> !a.getId().equals(id))   // ← ключевая строка: исключаем саму запись
-                .anyMatch(a -> {
-                    LocalDateTime aEnd = a.getApptDatetime().plusMinutes(a.getService().getDurationMin());
-                    return apptDatetime.isBefore(aEnd) && a.getApptDatetime().isBefore(newEnd);
+        LocalDateTime newEnd = apptDatetime.plusMinutes(service.getDurationMin());
+        boolean busy = dayAppointments.stream()
+                .filter(other -> !other.getId().equals(id))   // саму редактируемую запись не учитываем
+                .anyMatch(other -> {
+                    LocalDateTime otherEnd = other.getApptDatetime()
+                            .plusMinutes(other.getService().getDurationMin());
+                    return apptDatetime.isBefore(otherEnd) && other.getApptDatetime().isBefore(newEnd);
                 });
 
         if (busy) {
-            model.addAttribute("error", "Мастер занят в это время");
-            model.addAttribute("appointment", appointment);
-            return "appointment-edit";
+            redirect.addFlashAttribute("error", "Мастер занят в это время");
+            return "redirect:/appointments/" + id + "/edit";
         }
 
-        appointment.setApptDatetime(apptDatetime);
-        appointmentRepository.save(appointment);
+        a.setClient(client);
+        a.setMaster(master);
+        a.setService(service);
+        a.setApptDatetime(apptDatetime);
+        a.setPriceFact(service.getPrice());
+        appointmentRepository.save(a);
         return "redirect:/appointments";
     }
 }

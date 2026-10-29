@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="navbar" class="navbar">
+    <a href="/">Главная</a>
+    <a href="/clients">Клиенты</a>
+    <a href="/masters">Мастера</a>
+    <a href="/services">Услуги</a>
+    <a href="/appointments">Записи</a>
+    <a href="/salaries">Зарплаты</a>
+    <a href="/expenses">Расходы</a>
+    <a th:if="${session.currentUser != null and session.currentUser.role.name() == 'DIRECTOR'}"
+       href="/reports">Отчёты</a>
+    <span class="user-info">
+    <span th:if="${session.currentUser != null}">
+        Вы вошли как <b th:text="${session.currentUser.fullName}"></b>
+    </span>
+    <a href="/logout">Выйти</a>
+</span>
+</div>
+</body>
+<div th:fragment="footer" class="footer">
+    <p>🍮Финансовый учёт салона красоты · Курсовая работа · 2026</p>
+</div>
+<div th:fragment="filterBar(newUrl, newLabel)" class="toolbar">
+    <a th:href="${newUrl}" th:text="${newLabel}"></a>
+    <input type="text" id="tableFilter" class="table-filter"
+           placeholder="Фильтр по всем колонкам..." oninput="filterTable(this.value)">
+    <button type="button" onclick="document.getElementById('tableFilter').value=''; filterTable('');">Сбросить</button>
+</div>
+
+<script th:fragment="filterScript">
+    function filterTable(query) {
+        const q = (query || '').trim().toLowerCase();
+        const rows = document.querySelectorAll('table tr');
+        rows.forEach((row, i) => {
+            if (i === 0) return;               // первая строка — заголовки
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+</script>
+</html>

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Зарплаты</title></head>
+<head><meta charset="UTF-8"><title>Зарплаты</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
 <body>
+<div th:replace="~{fragments :: navbar}"></div>
 <h1>Ведомость зарплат</h1>
-<p><a href="/salaries/new">+ Рассчитать зарплату</a></p>
 <p th:if="${error}" th:text="${error}" style="color: red"></p>
+<div class="container" th:replace="~{fragments :: filterBar(@{/salaries/new}, '+ Рассчитать зарплату')}"></div>
 <table border="1" cellpadding="8">
     <tr><th>Мастер</th><th>Период</th><th>Оклад</th><th>Процент</th><th>Итого</th><th>Статус</th><th></th></tr>
     <tr th:each="s : ${salaries}">
@@ -17,17 +18,24 @@
             <span th:if="${s.paidAt == null}" style="color: red">не выплачена</span>
             <span th:if="${s.paidAt != null}" style="color: green">выплачена</span>
         </td>
-        <td>
-            <form th:if="${s.paidAt == null}"
-                  th:action="@{/salaries/{id}/pay(id=${s.id})}" method="post">
+        <td class="actions">
+            <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/pay(id=${s.id})}"
+                  method="post" class="inline-form">
                 <button type="submit">Выплатить</button>
             </form>
-            <form th:if="${s.paidAt == null}"
-                  th:action="@{/salaries/{id}/recalculate(id=${s.id})}" method="post" style="display:inline">
+            <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/recalculate(id=${s.id})}"
+                  method="post" class="inline-form">
                 <button type="submit">Перерассчитать</button>
+            </form>
+            <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/delete(id=${s.id})}"
+                  method="post" class="inline-form"
+                  onsubmit="return confirm('Удалить невыплаченное начисление?')">
+                <button type="submit">Удалить</button>
             </form>
         </td>
     </tr>
 </table>
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: filterScript}"></div>
 </body>
 </html>

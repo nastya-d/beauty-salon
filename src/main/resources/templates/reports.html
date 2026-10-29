@@ -3,57 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <title>Отчёты и диаграммы</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-<h1>Финансовый дашборд</h1>
+<div th:replace="~{fragments :: navbar}"></div>
 
-<h2>Доходы по месяцам</h2>
-<canvas id="incomeChart" width="600" height="250"></canvas>
+<div class="container">
+    <h1>Финансовая отчетность</h1>
 
-<h2>Структура расходов</h2>
-<canvas id="expenseChart" width="600" height="250"></canvas>
+    <form method="get" action="/reports" class="search-form">
+        <input type="month" name="month" th:value="${month}">
+        <button type="submit" class="btn">Применить</button>
+        <a class="btn" href="/reports">Сбросить</a>
+    </form>
 
-<h2>Зарплаты мастеров</h2>
-<canvas id="salaryChart" width="600" height="250"></canvas>
+    <div class="reports-grid">
+        <div class="reports-left">
+            <div class="chart-card">
+                <h2>Доходы по месяцам (последние 6)</h2>
+                <div class="chart-box-fill"><canvas id="incomeChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h2>Зарплаты мастеров</h2>
+                <div class="chart-box-fill"><canvas id="salaryChart"></canvas></div>
+            </div>
+        </div>
+        <div class="reports-right">
+            <div class="chart-card">
+                <h2>Структура расходов</h2>
+                <div class="chart-box-fill"><canvas id="expenseChart"></canvas></div>
+            </div>
+        </div>
+    </div>
 
-<h2>Топ-5 мастеров по выручке</h2>
-<table border="1" cellpadding="8">
-    <tr><th>Мастер</th><th>Выручка</th></tr>
-    <tr th:each="m : ${topMasters}">
-        <td th:text="${m[0]}"></td>
-        <td th:text="${m[1]}"></td>
-    </tr>
-</table>
+    <div class="two-col">
+        <div>
+            <h2>Топ-5 мастеров по выручке</h2>
+            <table>
+                <tr><th>Мастер</th><th>Выручка</th></tr>
+                <tr th:each="m : ${topMasters}">
+                    <td th:text="${m[0]}"></td>
+                    <td th:text="${m[1]}"></td>
+                </tr>
+            </table>
+        </div>
+        <div>
+            <h2>Топ-5 услуг по выручке</h2>
+            <table>
+                <tr><th>Услуга</th><th>Выручка</th></tr>
+                <tr th:each="s : ${topServices}">
+                    <td th:text="${s[0]}"></td>
+                    <td th:text="${s[1]}"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
 
-<h2>Топ-5 услуг по выручке</h2>
-<table border="1" cellpadding="8">
-    <tr><th>Услуга</th><th>Выручка</th></tr>
-    <tr th:each="s : ${topServices}">
-        <td th:text="${s[0]}"></td>
-        <td th:text="${s[1]}"></td>
-    </tr>
-</table>
+<div th:replace="~{fragments :: footer}"></div>
 
-<p><a href="/clients">← Назад</a></p>
+<script th:inline="javascript">
+    const month = /*[[${month}]]*/ null;
+    const suffix = (month && month.length > 0) ? '?month=' + month : '';
 
-<script>
+    Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
+    Chart.defaults.color = '#5c4033';
+    const PALETTE = ['#d08f52', '#a8703a', '#fbe9a8', '#7a5440', '#e9b97a', '#c9a27a'];
+
     function drawChart(canvasId, url, label, type) {
-        fetch(url)
-            .then(r => r.json())
-            .then(rows => {
-                new Chart(document.getElementById(canvasId), {
-                    type: type,
-                    data: {
-                        labels: rows.map(r => r[0]),
-                        datasets: [{ label: label, data: rows.map(r => r[1]) }]
-                    }
-                });
+        fetch(url).then(r => r.json()).then(rows => {
+            const isPie = type === 'doughnut';
+            new Chart(document.getElementById(canvasId), {
+                type: type,
+                data: {
+                    labels: rows.map(r => Array.isArray(r) && r.length === 3
+                        ? r[0] + '-' + String(r[1]).padStart(2, '0') : r[0]),
+                    datasets: [{
+                        label: label,
+                        data: rows.map(r => r[r.length - 1]),
+                        backgroundColor: isPie ? PALETTE : '#d08f52',
+                        hoverBackgroundColor: '#a8703a',
+                        borderRadius: isPie ? 0 : 8,
+                        borderWidth: isPie ? 3 : 0,
+                        borderColor: '#fffdf8'
+                    }]
+                },
+                options: isPie
+                    ? { responsive: true, maintainAspectRatio: false, cutout: '55%',
+                        plugins: { legend: { position: 'bottom' } } }
+                    : { responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#f0e2c8' },
+                                ticks: { callback: v => v.toLocaleString('ru-RU') } },
+                            x: { grid: { display: false } }
+                        } }
             });
+        });
     }
-    drawChart('incomeChart',  '/api/reports/income-by-month',     'Доходы, руб.', 'bar');
-    drawChart('expenseChart','/api/reports/expenses-by-category','Расходы, руб.','pie');
-    drawChart('salaryChart', '/api/reports/salaries-by-master',  'Зарплаты, руб.','bar');
+
+    drawChart('incomeChart',  '/api/reports/income-by-month', 'Доходы, руб.', 'bar');
+    drawChart('expenseChart', '/api/reports/expenses-by-category' + suffix, 'Расходы, руб.', 'doughnut');
+    drawChart('salaryChart',  '/api/reports/salaries-by-master' + suffix, 'Зарплаты, руб.', 'bar');
 </script>
 </body>
 </html>

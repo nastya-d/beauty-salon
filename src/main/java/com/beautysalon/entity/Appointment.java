@@ -39,6 +39,10 @@ public class Appointment {
     @Column(name = "cancel_reason")
     private String cancelReason;
 
+    @ManyToOne
+    @JoinColumn(name = "salary_id")
+    private Salary salary;
+
     // getters/setters
     public Long getId() {
         return id;
@@ -107,5 +111,13 @@ public class Appointment {
     public String getApptDatetimeFormatted() {
         return apptDatetime == null ? ""
                 : apptDatetime.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
+    }
+
+    public Salary getSalary() {
+        return salary;
+    }
+
+    public void setSalary(Salary salary) {
+        this.salary = salary;
     }
 }
