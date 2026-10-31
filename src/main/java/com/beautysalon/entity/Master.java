@@ -1,8 +1,6 @@
 package com.beautysalon.entity;
 
 import jakarta.persistence.*;
-
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -28,62 +26,26 @@ public class Master {
     private Boolean isActive = true;
 
     @Column(name = "base_salary", nullable = false)
-    private BigDecimal baseSalary = new BigDecimal("20000");
+    private Integer baseSalary = 20000;
 
-    // getters/setters
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
 
-    public String getFullName() {
-        return fullName;
-    }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
+    public String getSpecialization() { return specialization; }
+    public void setSpecialization(String specialization) { this.specialization = specialization; }
 
-    public String getPhone() {
-        return phone;
-    }
+    public LocalDate getHiredDate() { return hiredDate; }
+    public void setHiredDate(LocalDate hiredDate) { this.hiredDate = hiredDate; }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
+    public Boolean getActive() { return isActive; }
+    public void setActive(Boolean active) { isActive = active; }
 
-    public String getSpecialization() {
-        return specialization;
-    }
-
-    public void setSpecialization(String specialization) {
-        this.specialization = specialization;
-    }
-
-    public LocalDate getHiredDate() {
-        return hiredDate;
-    }
-
-    public void setHiredDate(LocalDate hiredDate) {
-        this.hiredDate = hiredDate;
-    }
-
-    public Boolean getActive() {
-        return isActive;
-    }
-
-    public void setActive(Boolean active) {
-        isActive = active;
-    }
-
-    public BigDecimal getBaseSalary() {
-        return baseSalary;
-    }
-
-    public void setBaseSalary(BigDecimal baseSalary) {
-        this.baseSalary = baseSalary;
-    }
+    public Integer getBaseSalary() { return baseSalary; }
+    public void setBaseSalary(Integer baseSalary) { this.baseSalary = baseSalary; }
 }

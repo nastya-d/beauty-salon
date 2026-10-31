@@ -1,24 +1,33 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Новая услуга</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<head>
+    <meta charset="UTF-8">
+    <title>Услуга</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
-<div class="container"></div>
-<h1>Новая услуга</h1>
-<form th:action="${service.id == null} ? @{/services} : @{/services/{id}/edit(id=${service.id})}"
-      method="post" th:object="${service}">
-    <p>Название: <input type="text" th:field="*{name}" required></p>
-    <p>Цена: <input type="number" th:field="*{price}"></p>
-    <p>Длительность: <input type="number" th:field="*{durationMin}"></p>
-    <p>Тип процедуры:
-        <select name="type.id" required>
-            <option value="" disabled th:selected="${service.type == null}">Выберите тип</option>
-            <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.name}"
-                    th:selected="${service.type != null and service.type.id == t.id}"></option>
-        </select>
-    </p>
-    <button type="submit">Сохранить</button>
-</form>
+<div class="container">
+    <h1 th:text="${service.id == null} ? 'Новая услуга' : 'Редактирование услуги'"></h1>
+
+    <form th:action="${service.id == null} ? @{/services} : @{/services/{id}/edit(id=${service.id})}"
+          method="post" th:object="${service}">
+        <p>Название: <input type="text" th:field="*{name}" required></p>
+        <p>Цена, руб.: <input type="number" step="0.01" min="0.01" th:field="*{price}" required></p>
+        <p>Длительность, мин.: <input type="number" step="1" min="1" th:field="*{durationMin}" required></p>
+        <p>Тип процедуры:
+            <select name="type.id" required>
+                <option value="" disabled th:selected="${service.type == null}">Выберите тип</option>
+                <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.name}"
+                        th:selected="${service.type != null and service.type.id == t.id}"></option>
+            </select>
+        </p>
+        <button type="submit">Сохранить</button>
+        <p th:if="${error}" th:text="${error}" class="error"></p>
+    </form>
+
+    <p><a href="/services">← К списку услуг</a></p>
+</div>
 <div th:replace="~{fragments :: footer}"></div>
 </body>
 </html>

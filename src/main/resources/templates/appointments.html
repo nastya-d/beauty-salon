@@ -7,12 +7,15 @@
 </head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
+<div class="container">
     <h1>Записи</h1>
-<div class="container" th:replace="~{fragments :: filterBar(@{/appointments/new}, '+ Новая запись')}"></div>
+
+    <div th:replace="~{fragments :: filterBar(@{/appointments/new}, '+ Новая запись')}"></div>
+
     <table>
         <tr>
             <th>Дата и время</th><th>Клиент</th><th>Мастер</th><th>Услуга</th>
-            <th>Цена</th><th>Статус</th><th>Причина отмены</th><th>Действие</th>
+            <th>Цена</th><th>Оплачено</th><th>Статус</th><th>Причина отмены</th><th>Действие</th>
         </tr>
         <tr th:each="a : ${appointments}">
             <td th:text="${a.apptDatetimeFormatted}"></td>
@@ -20,6 +23,7 @@
             <td th:text="${a.master.fullName}"></td>
             <td th:text="${a.service.name}"></td>
             <td th:text="${a.priceFact}"></td>
+            <td th:text="${paid[a.id] ?: '—'}"></td>
             <td th:class="'status-' + ${a.status.name()}">
                 <span th:switch="${a.status.name()}">
                     <span th:case="'booked'">Забронировано</span>

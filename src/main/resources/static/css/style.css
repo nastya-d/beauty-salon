@@ -119,16 +119,19 @@ a { color: var(--caramel-dark); }
     gap: 10px;
 }
 .navbar .user-info a {
-    color: var(--brown-deep);
-    background: var(--butter);
+    color: var(--butter);
+    background: rgba(255, 246, 217, .08);
     padding: 7px 16px;
     border-radius: 999px;
     text-decoration: none;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 14px;
 }
-.navbar .user-info a:hover { background: #fff; }
-
+.navbar .user-info a:hover {
+    background: var(--caramel);
+    color: #fff;
+    transform: translateY(-1px);
+}
 /* ---------- Контент ---------- */
 .container {
     width: 100%;
@@ -819,4 +822,207 @@ body > .footer {
     width: 100%;
     margin-top: auto;
     box-sizing: border-box;
+}
+
+/* центрируем заголовки и значения в топах */
+.two-col th,
+.two-col td {
+    text-align: center;
+}
+
+.ok {
+    color: #6a8a3a;
+    background: #eef5e4;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 600;
+    text-align: center;
+}
+.navbar .user-link { color: inherit; text-decoration: none; }
+
+.ok-text      { color: #6a8a3a; font-weight: 600; }
+.pending-text { color: #a8703a; font-weight: 600; }
+
+.navbar .user-info a,
+.navbar .user-info a.user-link {
+    color: var(--butter);
+    background: rgba(255, 246, 217, .08);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background .2s, color .2s, transform .2s;
+}
+.navbar .user-info a:hover {
+    background: var(--caramel);
+    color: #fff;
+    transform: translateY(-1px);
+}
+.navbar .user-info b {
+    color: var(--butter);
+}
+
+/* таблица не выходит за пределы контейнера: при нехватке ширины появляется прокрутка внутри блока */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius);
+    margin: 14px 0 24px;
+}
+.table-wrap > table {
+    margin: 0;
+}
+table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: auto;
+}
+th, td {
+    white-space: normal;
+    word-break: break-word;
+}
+/* кнопки действий переносятся внутри ячейки, но не растягивают таблицу */
+td.actions {
+    white-space: normal;
+    min-width: 150px;
+}
+/* фильтр той же ширины, что и таблица */
+.toolbar {
+    max-width: 100%;
+}
+
+.chart-total {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brown);
+    margin: 0 0 8px;
+}
+
+/* шире контейнер, чтобы таблицы не сжимались */
+.container {
+    max-width: 1240px;
+}
+
+/* ячейки не переносят слова: статусы, цены, даты остаются в одну строку */
+th, td {
+    white-space: nowrap;
+    word-break: normal;
+    padding: 12px 14px;
+}
+th {
+    white-space: normal;
+}
+td.note {
+    white-space: normal;
+    max-width: 240px;
+}
+td.actions {
+    white-space: normal;
+    min-width: 150px;
+}
+
+/* диаграммы: фиксированные размеры, без absolute-позиционирования */
+.reports-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+    margin: 10px 0 22px;
+}
+.reports-left,
+.reports-right {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+.chart-box-fill {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+.reports-right .chart-box-fill {
+    height: 720px;
+}
+.chart-box-fill canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+@media (max-width: 900px) {
+    .reports-grid { grid-template-columns: 1fr; }
+    .reports-right .chart-box-fill { height: 420px; }
+}
+
+/* ячейки переносятся по словам, таблица не распирает страницу */
+th, td {
+    white-space: normal;
+    word-break: normal;
+}
+table {
+    table-layout: auto;
+    width: 100%;
+}
+/* статусы, суммы и даты держим в одну строку */
+td[class^="status-"],
+td.ok-text,
+td.pending-text,
+td.money {
+    white-space: nowrap;
+}
+/* если таблица всё же шире блока, прокрутка внутри блока, а не за экраном */
+.table-wrap {
+    overflow-x: auto;
+}
+
+/* главная: 4 карточки в ряд (директор — 4+4, администратор — 4+3) */
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    max-width: 880px;
+    margin: 10px auto 30px;
+}
+
+/* колонки отчётов одной высоты: низ карточек совпадает */
+.reports-grid {
+    align-items: stretch;
+}
+.reports-left,
+.reports-right {
+    display: flex;
+    flex-direction: column;
+}
+.reports-left .chart-card,
+.reports-right .chart-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+}
+/* левые диаграммы фиксированной высоты, правая растягивается под них */
+.reports-left .chart-box-fill {
+    flex: none;
+    height: 300px;
+}
+.reports-right .chart-box-fill {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 300px;
+}
+.chart-box-fill {
+    position: relative;
+}
+.chart-box-fill canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+@media (max-width: 900px) {
+    .reports-grid { grid-template-columns: 1fr; }
+    .reports-right .chart-box-fill { min-height: 320px; }
 }

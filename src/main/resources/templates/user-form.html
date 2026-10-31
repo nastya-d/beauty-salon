@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Пользователь</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container">
+    <h1 th:text="${formUser.id == null} ? 'Новый пользователь' : 'Редактирование пользователя'"></h1>
+
+    <form th:action="${formUser.id == null} ? @{/users} : @{/users/{id}/edit(id=${formUser.id})}"
+          method="post">
+        <p>Логин:
+            <input type="text" name="login" th:value="${formUser.login}"
+                   th:readonly="${formUser.id != null}" required
+                   pattern="[A-Za-z0-9_.]{3,30}" title="3–30 символов: латиница, цифры, точка, подчёркивание">
+        </p>
+        <p>ФИО: <input type="text" name="fullName" th:value="${formUser.fullName}" required></p>
+        <p>Роль:
+            <select name="role" required>
+                <option th:each="r : ${roles}" th:value="${r}"
+                        th:text="${r.name() == 'DIRECTOR'} ? 'Директор' : 'Администратор'"
+                        th:selected="${formUser.role == r}"></option>
+            </select>
+        </p>
+        <p>Телефон: <input type="tel" name="phone" th:value="${formUser.phone}"
+                           placeholder="+79991234567" pattern="\+?[0-9 ()\-]{10,20}"></p>
+        <p>Email: <input type="email" name="email" th:value="${formUser.email}"
+                         pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Формат: name@mail.ru"></p>
+
+        <p th:if="${formUser.id == null}">Пароль: <input type="password" name="password" required minlength="6"></p>
+        <p th:if="${formUser.id != null}">Новый пароль (оставьте пустым, если не меняете):
+            <input type="password" name="newPassword" minlength="6">
+        </p>
+
+        <p th:if="${formUser.id != null}">
+            <label><input type="checkbox" name="active" value="true" th:checked="${formUser.active}">
+                Доступ в систему открыт</label>
+        </p>
+
+        <button type="submit">Сохранить</button>
+        <p th:if="${error}" th:text="${error}" class="error"></p>
+    </form>
+
+    <p><a href="/users">← К списку пользователей</a></p>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

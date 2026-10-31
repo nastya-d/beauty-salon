@@ -1,19 +1,31 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Новый мастер</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<head>
+    <meta charset="UTF-8">
+    <title>Мастер</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
-<div class="container"></div>
-<h1>Новый мастер</h1>
-<form th:action="${master.id == null} ? @{/masters} : @{/masters/{id}/edit(id=${master.id})}"
-      method="post" th:object="${master}">
-    <p>ФИО: <input type="text" th:field="*{fullName}" required></p>
-    <p>Телефон: <input type="text" th:field="*{phone}" required></p>
-    <p>Профиль: <input type="text" th:field="*{specialization}"></p>
-    <p>Оклад: <input type="number" step="0.01" th:field="*{baseSalary}" required></p>
-    <input type="date" th:field="*{hiredDate}">
-    <button type="submit">Сохранить</button>
-</form>
+<div class="container">
+    <h1 th:text="${master.id == null} ? 'Новый мастер' : 'Редактирование мастера'"></h1>
+
+    <form th:action="${master.id == null} ? @{/masters} : @{/masters/{id}/edit(id=${master.id})}"
+          method="post" th:object="${master}">
+        <p>ФИО: <input type="text" th:field="*{fullName}" required></p>
+        <p>Телефон: <input type="tel" th:field="*{phone}" required placeholder="+79991234567"
+                           pattern="\+?[0-9 ()\-]{10,20}" title="10–15 цифр, можно с + в начале"></p>
+        <p>Профиль (специализация): <input type="text" th:field="*{specialization}" required></p>
+        <p>Оклад, руб.: <input type="number" min="0" step="1" th:field="*{baseSalary}" required></p>
+        <p>Дата трудоустройства:
+            <input type="date" name="hiredDate" th:value="${master.hiredDate}" required>
+        </p>
+        <button type="submit">Сохранить</button>
+        <p th:if="${error}" th:text="${error}" class="error"></p>
+    </form>
+
+    <p><a href="/masters">← К списку мастеров</a></p>
+</div>
 <div th:replace="~{fragments :: footer}"></div>
 </body>
 </html>

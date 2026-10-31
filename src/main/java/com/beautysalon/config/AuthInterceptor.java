@@ -29,10 +29,15 @@ public class AuthInterceptor implements HandlerInterceptor {
             response.sendRedirect("/login");
             return false;
         }
+        if (!user.getActive()) {
+            session.invalidate();
+            response.sendRedirect("/login");
+            return false;
+        }
 
         // 3. Разделы только для директора (дашборд, управление пользователями)
         boolean directorOnly = path.startsWith("/reports") || path.startsWith("/users")
-                || path.startsWith("/api/reports");
+                || path.startsWith("/api/reports") || path.startsWith("/staff");
         if (directorOnly && user.getRole() != Role.DIRECTOR) {
             response.sendRedirect("/clients");   // админу туда нельзя
             return false;

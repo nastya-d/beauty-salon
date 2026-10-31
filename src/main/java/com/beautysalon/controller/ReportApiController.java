@@ -7,8 +7,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -35,16 +37,28 @@ public class ReportApiController {
         return paymentRepository.sumAmountByMonthBetween(from, to);
     }
 
-    // расходы: без месяца — за 6 месяцев, с месяцем — за выбранный
+    // расходы: категории из expenses + зарплаты мастеров одной строкой
     @GetMapping("/api/reports/expenses-by-category")
     public List<Object[]> expensesByCategory(@RequestParam(required = false) String month) {
         YearMonth now = YearMonth.now();
+        YearMonth first;
+        YearMonth last;
         if (month == null || month.isBlank()) {
-            return expenseRepository.sumAmountByCategoryBetween(
-                    now.minusMonths(5).atDay(1), now.plusMonths(1).atDay(1));
+            first = now.minusMonths(5);
+            last = now;
+        } else {
+            first = YearMonth.parse(month);
+            last = first;
         }
-        YearMonth ym = YearMonth.parse(month);
-        return expenseRepository.sumAmountByCategoryBetween(ym.atDay(1), ym.plusMonths(1).atDay(1));
+
+        List<Object[]> rows = new ArrayList<>(
+                expenseRepository.sumAmountByCategoryBetween(first.atDay(1), last.plusMonths(1).atDay(1)));
+
+        BigDecimal salaries = salaryRepository.sumTotalBetween(first.toString(), last.toString());
+        if (salaries != null && salaries.signum() > 0) {
+            rows.add(new Object[]{"Зарплаты мастеров", salaries});
+        }
+        return rows;
     }
 
     // зарплаты: без месяца — за 6 месяцев, с месяцем — за выбранный

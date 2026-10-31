@@ -1,37 +1,40 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Перенос записи</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<head>
+    <meta charset="UTF-8">
+    <title>Перенос записи</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
-<div class="container"></div>
-<h1>Перенос записи</h1>
-<p>Клиент: <b th:text="${appointment.client.fullName}"></b></p>
-<p>Мастер: <b th:text="${appointment.master.fullName}"></b></p>
-<p>Услуга: <b th:text="${appointment.service.name}"></b></p>
-<form th:action="@{/appointments/{id}/edit(id=${appointment.id})}" method="post">
-    <p>Новая дата и время: <input type="datetime-local" name="apptDatetime" required></p>
-    <p>Клиент:
-        <select name="clientId" required>
-            <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.fullName}"
-                    th:selected="${c.id == appointment.client.id}"></option>
-        </select>
-    </p>
-    <p>Мастер:
-        <select name="masterId" required>
-            <option th:each="m : ${masters}" th:value="${m.id}" th:text="${m.fullName}"
-                    th:selected="${m.id == appointment.master.id}"></option>
-        </select>
-    </p>
-    <p>Услуга:
-        <select name="serviceId" required>
-            <option th:each="s : ${services}" th:value="${s.id}" th:text="${s.name}"
-                    th:selected="${s.id == appointment.service.id}"></option>
-        </select>
-    </p>
-    <button type="submit">Перенести</button>
-    <p th:if="${error}" th:text="${error}" style="color: red"></p>
-</form>
-<p><a href="/appointments">← К списку записей</a></p>
+<div class="container">
+    <h1>Перенос записи</h1>
+
+    <p>Клиент: <b th:text="${appointment.client.fullName}"></b></p>
+
+    <form th:action="@{/appointments/{id}/edit(id=${appointment.id})}" method="post">
+        <p>Новая дата и время:
+            <input type="datetime-local" name="apptDatetime" th:value="${appointment.apptDatetime}"
+                   min="2020-01-01T00:00" max="2100-12-31T23:59" required>
+        </p>
+        <p>Мастер:
+            <select name="masterId" required>
+                <option th:each="m : ${masters}" th:value="${m.id}" th:text="${m.fullName}"
+                        th:selected="${m.id == appointment.master.id}"></option>
+            </select>
+        </p>
+        <p>Услуга:
+            <select name="serviceId" required>
+                <option th:each="s : ${services}" th:value="${s.id}" th:text="${s.name}"
+                        th:selected="${s.id == appointment.service.id}"></option>
+            </select>
+        </p>
+        <button type="submit">Перенести</button>
+        <p th:if="${error}" th:text="${error}" class="error"></p>
+    </form>
+
+    <p><a href="/appointments">← К списку записей</a></p>
+</div>
 <div th:replace="~{fragments :: footer}"></div>
 </body>
 </html>

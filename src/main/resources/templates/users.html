@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Пользователи</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container">
+    <h1>Пользователи</h1>
+
+    <div th:replace="~{fragments :: filterBar(@{/users/new}, '+ Добавить пользователя')}"></div>
+
+    <table>
+        <tr><th>Логин</th><th>ФИО</th><th>Роль</th><th>Телефон</th><th>Email</th><th>Статус</th><th>Действие</th></tr>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.login}"></td>
+            <td th:text="${u.fullName}"></td>
+            <td th:text="${u.role.name() == 'DIRECTOR'} ? 'Директор' : 'Администратор'"></td>
+            <td th:text="${u.phone}"></td>
+            <td th:text="${u.email}"></td>
+            <td th:text="${u.active} ? 'Активен' : 'Отключён'"></td>
+            <td class="actions">
+                <a th:href="@{/users/{id}/edit(id=${u.id})}">Редактировать</a>
+            </td>
+        </tr>
+    </table>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: filterScript}"></div>
+</body>
+</html>

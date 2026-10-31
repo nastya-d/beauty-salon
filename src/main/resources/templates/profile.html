@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container">
+    <h1>Личный кабинет</h1>
+
+    <p th:if="${ok}" th:text="${ok}" class="ok"></p>
+
+    <form th:action="@{/profile}" method="post">
+        <p>Логин: <input type="text" th:value="${user.login}" disabled></p>
+        <p>ФИО: <input type="text" name="fullName" th:value="${formFullName ?: user.fullName}" required></p>
+        <p>Телефон: <input type="tel" name="phone" th:value="${formPhone ?: user.phone}"
+                           placeholder="+79991234567" pattern="\+?[0-9 ()\-]{10,20}"></p>
+        <p>Email: <input type="email" name="email" th:value="${formEmail ?: user.email}"
+                         pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Формат: name@mail.ru"></p>
+        <button type="submit">Сохранить данные</button>
+        <p th:if="${error}" th:text="${error}" class="error"></p>
+    </form>
+
+    <h2 id="password">Смена пароля</h2>
+    <form th:action="@{/profile/password}" method="post">
+        <p>Текущий пароль: <input type="password" name="oldPassword" required></p>
+        <p>Новый пароль: <input type="password" name="newPassword" required minlength="6"></p>
+        <p>Повторите новый: <input type="password" name="newPassword2" required minlength="6"></p>
+        <button type="submit">Сменить пароль</button>
+        <p th:if="${passwordError}" th:text="${passwordError}" class="error"></p>
+        <p th:if="${passwordOk}" th:text="${passwordOk}" class="ok"></p>
+    </form>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

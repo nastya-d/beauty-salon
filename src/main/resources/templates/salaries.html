@@ -1,40 +1,52 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Зарплаты</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<head>
+    <meta charset="UTF-8">
+    <title>Зарплаты</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
-<h1>Ведомость зарплат</h1>
-<p th:if="${error}" th:text="${error}" style="color: red"></p>
-<div class="container" th:replace="~{fragments :: filterBar(@{/salaries/new}, '+ Рассчитать зарплату')}"></div>
-<table border="1" cellpadding="8">
-    <tr><th>Мастер</th><th>Период</th><th>Оклад</th><th>Процент</th><th>Итого</th><th>Статус</th><th></th></tr>
-    <tr th:each="s : ${salaries}">
-        <td th:text="${s.master.fullName}"></td>
-        <td th:text="${s.period}"></td>
-        <td th:text="${s.baseAmount}"></td>
-        <td th:text="${s.percentAmount}"></td>
-        <td><b th:text="${s.total}"></b></td>
-        <td>
-            <span th:if="${s.paidAt == null}" style="color: red">не выплачена</span>
-            <span th:if="${s.paidAt != null}" style="color: green">выплачена</span>
-        </td>
-        <td class="actions">
-            <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/pay(id=${s.id})}"
-                  method="post" class="inline-form">
-                <button type="submit">Выплатить</button>
-            </form>
-            <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/recalculate(id=${s.id})}"
-                  method="post" class="inline-form">
-                <button type="submit">Перерассчитать</button>
-            </form>
-            <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/delete(id=${s.id})}"
-                  method="post" class="inline-form"
-                  onsubmit="return confirm('Удалить невыплаченное начисление?')">
-                <button type="submit">Удалить</button>
-            </form>
-        </td>
-    </tr>
-</table>
+<div class="container">
+    <h1>Зарплаты</h1>
+
+    <div th:replace="~{fragments :: filterBar(@{/salaries/new}, '+ Рассчитать зарплату')}"></div>
+
+    <p th:if="${error}" th:text="${error}" class="error"></p>
+
+    <table>
+        <tr>
+            <th>Сотрудник</th><th>Тип</th><th>Период</th><th>Оклад</th>
+            <th>Премия / процент</th><th>% премии</th><th>Итого</th><th>Статус</th><th>Действие</th>
+        </tr>
+        <tr th:each="s : ${salaries}">
+            <td th:text="${s.master != null ? s.master.fullName : s.staff.fullName}"></td>
+            <td th:text="${s.master != null ? 'Мастер' : 'Сотрудник'}"></td>
+            <td th:text="${s.period}"></td>
+            <td th:text="${s.baseAmount}"></td>
+            <td th:text="${s.percentAmount}"></td>
+            <td th:text="${s.bonusPercent != null ? s.bonusPercent + '%' : '—'}"></td>
+            <td th:text="${s.total}"></td>
+            <td th:class="${s.paidAt != null} ? 'ok-text' : 'pending-text'"
+                th:text="${s.paidAt != null} ? 'выплачена' : 'не выплачена'"></td>
+            <td class="actions">
+                <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/pay(id=${s.id})}"
+                      method="post" class="inline-form">
+                    <button type="submit">Выплатить</button>
+                </form>
+                <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/recalculate(id=${s.id})}"
+                      method="post" class="inline-form">
+                    <button type="submit">Перерассчитать</button>
+                </form>
+                <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/delete(id=${s.id})}"
+                      method="post" class="inline-form"
+                      onsubmit="return confirm('Удалить невыплаченное начисление?')">
+                    <button type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</div>
 <div th:replace="~{fragments :: footer}"></div>
 <div th:replace="~{fragments :: filterScript}"></div>
 </body>

@@ -7,6 +7,7 @@
 </head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
+
 <div class="container">
     <div class="hero">
         <h1>🍮Финансовый учёт салона красоты</h1>
@@ -20,6 +21,9 @@
         <div class="card"><a href="/masters"><span class="emoji">💇</span>Мастера</a></div>
         <div class="card"><a href="/services"><span class="emoji">✨</span>Услуги</a></div>
         <div class="card"><a href="/appointments"><span class="emoji">📅</span>Записи</a></div>
+        <div class="card" th:if="${session.currentUser != null and session.currentUser.role.name() == 'DIRECTOR'}">
+            <a href="/staff"><span class="emoji">🧑‍💼</span>Сотрудники</a>
+        </div>
         <div class="card"><a href="/salaries"><span class="emoji">💰</span>Зарплаты</a></div>
         <div class="card"><a href="/expenses"><span class="emoji">🧾</span>Расходы</a></div>
         <div class="card" th:if="${session.currentUser != null and session.currentUser.role.name() == 'DIRECTOR'}">
@@ -27,8 +31,7 @@
         </div>
     </div>
 </div>
+
+<div th:replace="~{fragments :: footer}"></div>
 </body>
-<div th:fragment="footer" class="footer">
-    <p>🍮Финансовый учёт салона красоты · Курсовая работа · 2026</p>
-</div>
 </html>

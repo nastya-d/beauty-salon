@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Сотрудники</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container">
+    <h1>Сотрудники</h1>
+
+    <div th:replace="~{fragments :: filterBar(@{/staff/new}, '+ Добавить сотрудника')}"></div>
+
+    <table>
+        <tr><th>ФИО</th><th>Должность</th><th>Оклад</th><th>Телефон</th><th>Email</th>
+            <th>Учётная запись</th><th>Статус</th><th>Действие</th></tr>
+        <tr th:each="s : ${staff}">
+            <td th:text="${s.fullName}"></td>
+            <td th:text="${s.jobTitle}"></td>
+            <td th:text="${s.baseSalary}"></td>
+            <td th:text="${s.phone}"></td>
+            <td th:text="${s.email}"></td>
+            <td th:text="${s.user != null} ? ${s.user.login} : '—'"></td>
+            <td th:text="${s.active} ? 'Работает' : 'Уволен'"></td>
+            <td class="actions">
+                <a th:href="@{/staff/{id}/edit(id=${s.id})}">Редактировать</a>
+            </td>
+        </tr>
+    </table>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: filterScript}"></div>
+</body>
+</html>

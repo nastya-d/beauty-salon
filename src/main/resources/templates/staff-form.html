@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Сотрудник</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container">
+    <h1 th:text="${formStaff.id == null} ? 'Новый сотрудник' : 'Редактирование сотрудника'"></h1>
+
+    <form th:action="${formStaff.id == null} ? @{/staff} : @{/staff/{id}/edit(id=${formStaff.id})}"
+          method="post">
+        <p>ФИО: <input type="text" name="fullName" th:value="${formStaff.fullName}" required></p>
+        <p>Должность:
+            <input type="text" name="jobTitle" th:value="${formStaff.jobTitle}" list="jobs" required>
+            <datalist id="jobs">
+                <option value="Администратор"></option>
+                <option value="Уборщица"></option>
+                <option value="Директор"></option>
+                <option value="Бухгалтер"></option>
+            </datalist>
+        </p>
+        <p>Оклад, руб.: <input type="number" name="baseSalary" th:value="${formStaff.baseSalary}"
+                               min="0" step="1" required></p>
+        <p>Дата найма: <input type="date" name="hiredDate" th:value="${formStaff.hiredDate}" required></p>
+        <p>Телефон: <input type="tel" name="phone" th:value="${formStaff.phone}"
+                           placeholder="+79991234567" pattern="\+?[0-9 ()\-]{10,20}"></p>
+        <p>Email: <input type="email" name="email" th:value="${formStaff.email}"
+                         pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Формат: name@mail.ru"></p>
+        <p>Учётная запись (для входа в систему):
+            <select name="userId">
+                <option value="">— без входа —</option>
+                <option th:each="u : ${users}" th:value="${u.id}"
+                        th:text="${u.login + ' · ' + u.fullName}"
+                        th:selected="${formStaff.user != null and formStaff.user.id == u.id}"></option>
+            </select>
+        </p>
+        <p th:if="${formStaff.id != null}">
+            <label><input type="checkbox" name="active" value="true" th:checked="${formStaff.active}">
+                Работает</label>
+        </p>
+        <button type="submit">Сохранить</button>
+        <p th:if="${error}" th:text="${error}" class="error"></p>
+    </form>
+
+    <p><a href="/staff">← К списку сотрудников</a></p>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

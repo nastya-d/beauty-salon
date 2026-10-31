@@ -22,7 +22,7 @@
                     th:text="${s.name} + ' (' + ${s.price} + ' руб., ' + ${s.durationMin} + ' мин)'"></option>
         </select>
     </p>
-    <p>Дата и время: <input type="datetime-local" name="apptDatetime" required></p>
+    <p>Дата и время: <input type="datetime-local" name="apptDatetime" min="2020-01-01T00:00" max="2100-12-31T23:59" required></p>
     <button type="submit">Записать</button>
     <p th:if="${error}" th:text="${error}" style="color: red"></p>
 </form>

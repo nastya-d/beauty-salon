@@ -22,6 +22,7 @@
         <div class="reports-left">
             <div class="chart-card">
                 <h2>Доходы по месяцам (последние 6)</h2>
+                <p class="chart-total" id="incomeTotal"></p>
                 <div class="chart-box-fill"><canvas id="incomeChart"></canvas></div>
             </div>
             <div class="chart-card">
@@ -32,6 +33,7 @@
         <div class="reports-right">
             <div class="chart-card">
                 <h2>Структура расходов</h2>
+                <p class="chart-total" id="expenseTotal"></p>
                 <div class="chart-box-fill"><canvas id="expenseChart"></canvas></div>
             </div>
         </div>
@@ -40,23 +42,27 @@
     <div class="two-col">
         <div>
             <h2>Топ-5 мастеров по выручке</h2>
-            <table>
-                <tr><th>Мастер</th><th>Выручка</th></tr>
-                <tr th:each="m : ${topMasters}">
-                    <td th:text="${m[0]}"></td>
-                    <td th:text="${m[1]}"></td>
-                </tr>
-            </table>
+            <div class="table-wrap">
+                <table>
+                    <tr><th>Мастер</th><th>Выручка</th></tr>
+                    <tr th:each="m : ${topMasters}">
+                        <td th:text="${m[0]}"></td>
+                        <td th:text="${m[1]}"></td>
+                    </tr>
+                </table>
+            </div>
         </div>
         <div>
             <h2>Топ-5 услуг по выручке</h2>
-            <table>
-                <tr><th>Услуга</th><th>Выручка</th></tr>
-                <tr th:each="s : ${topServices}">
-                    <td th:text="${s[0]}"></td>
-                    <td th:text="${s[1]}"></td>
-                </tr>
-            </table>
+            <div class="table-wrap">
+                <table>
+                    <tr><th>Услуга</th><th>Выручка</th></tr>
+                    <tr th:each="s : ${topServices}">
+                        <td th:text="${s[0]}"></td>
+                        <td th:text="${s[1]}"></td>
+                    </tr>
+                </table>
+            </div>
         </div>
     </div>
 </div>
@@ -71,40 +77,60 @@
     Chart.defaults.color = '#5c4033';
     const PALETTE = ['#d08f52', '#a8703a', '#fbe9a8', '#7a5440', '#e9b97a', '#c9a27a'];
 
-    function drawChart(canvasId, url, label, type) {
-        fetch(url).then(r => r.json()).then(rows => {
-            const isPie = type === 'doughnut';
-            new Chart(document.getElementById(canvasId), {
-                type: type,
-                data: {
-                    labels: rows.map(r => Array.isArray(r) && r.length === 3
-                        ? r[0] + '-' + String(r[1]).padStart(2, '0') : r[0]),
-                    datasets: [{
-                        label: label,
-                        data: rows.map(r => r[r.length - 1]),
-                        backgroundColor: isPie ? PALETTE : '#d08f52',
-                        hoverBackgroundColor: '#a8703a',
-                        borderRadius: isPie ? 0 : 8,
-                        borderWidth: isPie ? 3 : 0,
-                        borderColor: '#fffdf8'
-                    }]
-                },
-                options: isPie
-                    ? { responsive: true, maintainAspectRatio: false, cutout: '55%',
-                        plugins: { legend: { position: 'bottom' } } }
-                    : { responsive: true, maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: {
-                            y: { beginAtZero: true, grid: { color: '#f0e2c8' },
-                                ticks: { callback: v => v.toLocaleString('ru-RU') } },
-                            x: { grid: { display: false } }
-                        } }
-            });
-        });
+    function showTotal(totalId, text) {
+        if (totalId) document.getElementById(totalId).textContent = text;
     }
 
-    drawChart('incomeChart',  '/api/reports/income-by-month', 'Доходы, руб.', 'bar');
-    drawChart('expenseChart', '/api/reports/expenses-by-category' + suffix, 'Расходы, руб.', 'doughnut');
+    function drawChart(canvasId, url, label, type, totalId) {
+        fetch(url)
+            .then(r => {
+                if (!r.ok) throw new Error('Сервер вернул ошибку ' + r.status + ' для ' + url);
+                return r.json();
+            })
+            .then(rows => {
+                const isPie = type === 'doughnut';
+
+                if (totalId) {
+                    const total = rows.reduce((sum, r) => sum + Number(r[r.length - 1]), 0);
+                    showTotal(totalId, 'Всего: ' +
+                        total.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' руб.');
+                }
+
+                new Chart(document.getElementById(canvasId), {
+                    type: type,
+                    data: {
+                        labels: rows.map(r => Array.isArray(r) && r.length === 3
+                            ? r[0] + '-' + String(r[1]).padStart(2, '0') : r[0]),
+                        datasets: [{
+                            label: label,
+                            data: rows.map(r => r[r.length - 1]),
+                            backgroundColor: isPie ? PALETTE : '#d08f52',
+                            hoverBackgroundColor: '#a8703a',
+                            borderRadius: isPie ? 0 : 8,
+                            borderWidth: isPie ? 3 : 0,
+                            borderColor: '#fffdf8'
+                        }]
+                    },
+                    options: isPie
+                        ? { responsive: true, maintainAspectRatio: false, cutout: '55%',
+                            plugins: { legend: { position: 'bottom' } } }
+                        : { responsive: true, maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, grid: { color: '#f0e2c8' },
+                                    ticks: { callback: v => v.toLocaleString('ru-RU') } },
+                                x: { grid: { display: false } }
+                            } }
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                showTotal(totalId, 'Не удалось загрузить данные');
+            });
+    }
+
+    drawChart('incomeChart',  '/api/reports/income-by-month', 'Доходы, руб.', 'bar', 'incomeTotal');
+    drawChart('expenseChart', '/api/reports/expenses-by-category' + suffix, 'Расходы, руб.', 'doughnut', 'expenseTotal');
     drawChart('salaryChart',  '/api/reports/salaries-by-master' + suffix, 'Зарплаты, руб.', 'bar');
 </script>
 </body>

@@ -1,21 +1,37 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Расчёт зарплаты</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<head>
+    <meta charset="UTF-8">
+    <title>Расчёт зарплаты</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
-<div class="container"></div>
-<h1>Расчёт зарплаты</h1>
-<form th:action="@{/salaries/calculate}" method="post">
-    <p>Мастер:
-        <select name="masterId">
-            <option th:each="m : ${masters}" th:value="${m.id}" th:text="${m.fullName}"></option>
-        </select>
-    </p>
-    <p>Период: <input type="month" name="period" required></p>
-    <button type="submit">Рассчитать</button>
-    <p th:if="${error}" th:text="${error}" style="color: red"></p>
-</form>
-<p><a href="/salaries">← К ведомости</a></p>
+<div class="container">
+    <h1>Расчёт зарплаты</h1>
+
+    <form th:action="@{/salaries/calculate}" method="post">
+        <p>Сотрудник:
+            <select name="person" required>
+                <optgroup label="Мастера">
+                    <option th:each="m : ${masters}" th:value="'m:' + ${m.id}" th:text="${m.fullName}"></option>
+                </optgroup>
+                <optgroup label="Сотрудники">
+                    <option th:each="s : ${staff}" th:value="'s:' + ${s.id}"
+                            th:text="${s.fullName + ' · ' + s.jobTitle}"></option>
+                </optgroup>
+            </select>
+        </p>
+        <p>Месяц: <input type="month" name="period" required></p>
+        <p>Премия, % от оклада (только для сотрудников):
+            <input type="number" name="bonusPercent" min="0" max="500" step="0.5" placeholder="например, 20">
+        </p>
+        <button type="submit">Рассчитать</button>
+        <p th:if="${error}" th:text="${error}" class="error"></p>
+    </form>
+
+    <p><a href="/salaries">← К ведомости зарплат</a></p>
+</div>
 <div th:replace="~{fragments :: footer}"></div>
 </body>
 </html>
