@@ -39,7 +39,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         boolean directorOnly = path.startsWith("/reports") || path.startsWith("/users")
                 || path.startsWith("/api/reports") || path.startsWith("/staff");
         if (directorOnly && user.getRole() != Role.DIRECTOR) {
-            response.sendRedirect("/clients");   // админу туда нельзя
+            response.sendRedirect("/");   // админу туда нельзя
             return false;
         }
 
