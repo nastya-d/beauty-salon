@@ -4,6 +4,7 @@ import com.beautysalon.entity.User;
 import com.beautysalon.enums.Role;
 import com.beautysalon.repository.UserRepository;
 import com.beautysalon.service.AuthService;
+import com.beautysalon.service.SessionService;
 import com.beautysalon.util.Validators;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,12 +18,14 @@ public class UserController {
 
     private final UserRepository userRepository;
     private final AuthService authService;
+    private final SessionService sessionService;
 
-    public UserController(UserRepository userRepository, AuthService authService) {
+    public UserController(UserRepository userRepository, AuthService authService,
+                          SessionService sessionService) {
         this.userRepository = userRepository;
         this.authService = authService;
+        this.sessionService = sessionService;
     }
-
     @GetMapping
     public String list(Model model) {
         model.addAttribute("users", userRepository.findAll().stream()
@@ -119,6 +122,9 @@ public class UserController {
         u.setEmail(blankToNull(email));
         u.setActive(active);
         userRepository.save(u);
+        if (!active) {
+            sessionService.expireSessionsOf(u.getLogin());
+        }
         if (changePassword) {
             authService.setPassword(u, newPassword);
         }

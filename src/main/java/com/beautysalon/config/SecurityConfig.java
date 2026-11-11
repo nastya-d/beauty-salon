@@ -7,18 +7,32 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity            // включает @PreAuthorize на методах контроллеров
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    // реестр активных сессий: по нему директор может завершить сессию отключённого пользователя
+    @Bean
+    public SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
+    }
+
+    @Bean
+    public static HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
     }
 
     @Bean
@@ -36,7 +50,6 @@ public class SecurityConfig {
                         .usernameParameter("login")
                         .passwordParameter("password")
                         .successHandler((request, response, authentication) -> {
-                            // кладём пользователя в сессию: шапка и профиль читают session.currentUser
                             User u = userRepository.findByLogin(authentication.getName()).orElseThrow();
                             request.getSession().setAttribute("currentUser", u);
                             response.sendRedirect("/");
@@ -47,7 +60,9 @@ public class SecurityConfig {
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
                         .permitAll())
-                // чужой раздел — не 403, а перенаправление, как было раньше
+                .sessionManagement(session -> session
+                        .maximumSessions(-1)                 // без ограничения числа сессий, но с учётом в реестре
+                        .sessionRegistry(sessionRegistry()))
                 .exceptionHandling(ex -> ex
                         .accessDeniedHandler((request, response, accessDenied) ->
                                 response.sendRedirect("/clients")));
