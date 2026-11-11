@@ -7,12 +7,15 @@
 </head>
 <body>
 <div class="login-box">
-    <h1>🍮Вход</h1>
+    <h1>🍮 Вход</h1>
     <form th:action="@{/login}" method="post">
-        <p><label>Логин:</label> <input type="text" name="login" required></p>
-        <p><label>Пароль:</label> <input type="password" name="password" required></p>
+        <p><label for="login">Логин:</label>
+            <input type="text" id="login" name="login" required autofocus></p>
+        <p><label for="password">Пароль:</label>
+            <input type="password" id="password" name="password" required></p>
         <button type="submit">Войти</button>
-        <p th:if="${error}" th:text="${error}" class="error"></p>
+        <p th:if="${param.error}" class="error">Неверный логин или пароль</p>
+        <p th:if="${param.logout}" class="ok">Вы вышли из системы</p>
     </form>
 </div>
 </body>

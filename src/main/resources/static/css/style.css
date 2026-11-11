@@ -364,7 +364,7 @@ textarea:focus {
     border-color: var(--caramel);
     box-shadow: 0 0 0 4px rgba(208, 143, 82, .20);
 }
-input:invalid:not(:placeholder-shown) { border-color: #e0a090; }
+input:user-invalid { border-color: #e0a090; }
 
 /* автозаполнение браузера — в цвета темы */
 input:-webkit-autofill,
@@ -697,4 +697,54 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.navbar .logout-form { margin: 0; display: inline; }
+.navbar .logout-form button {
+    color: var(--butter);
+    background: rgba(255, 246, 217, .08);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    box-shadow: none;
+    transition: background .2s, color .2s;
+}
+.navbar .logout-form button:hover {
+    background: var(--caramel);
+    color: #fff;
+    transform: none;
+}
+
+/* форма выхода — пункт шапки, без карточки */
+.navbar form.logout-form.inline-form {
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    max-width: none;
+}
+.navbar form.logout-form.inline-form button[type="submit"] {
+    display: inline-block;
+    width: auto;
+    margin: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 246, 217, .08);
+    color: var(--butter);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: none;
+    transition: background .2s, color .2s;
+}
+.navbar form.logout-form.inline-form button[type="submit"]:hover {
+    background: var(--caramel);
+    color: #fff;
+    transform: none;
+}
+
+.login-box .ok {
+    margin: 14px 0 0;
+    padding: 12px 14px;
 }

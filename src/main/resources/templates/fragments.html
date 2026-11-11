@@ -19,7 +19,9 @@
         <span th:if="${session.currentUser != null}">
             Вы вошли как <a href="/profile" class="user-link"><b th:text="${session.currentUser.fullName}"></b></a>
         </span>
-        <a href="/logout">Выйти</a>
+        <form th:action="@{/logout}" method="post" class="inline-form logout-form">
+            <button type="submit">Выйти</button>
+        </form>
     </span>
 </div>
 </body>

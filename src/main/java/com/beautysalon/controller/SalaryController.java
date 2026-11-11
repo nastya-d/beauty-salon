@@ -5,6 +5,7 @@ import com.beautysalon.repository.MasterRepository;
 import com.beautysalon.repository.SalaryRepository;
 import com.beautysalon.repository.StaffRepository;
 import com.beautysalon.service.SalaryService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -78,6 +79,7 @@ public class SalaryController {
         return "salary-form";
     }
 
+    @PreAuthorize("hasRole('DIRECTOR')")
     @PostMapping("/salaries/{id}/pay")
     public String pay(@PathVariable Long id) {
         Salary salary = salaryRepository.findById(id).orElseThrow();
