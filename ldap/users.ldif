@@ -1,0 +1,17 @@
+dn: ou=people,dc=beautysalon,dc=local
+objectClass: organizationalUnit
+ou: people
+
+dn: uid=ivanova,ou=people,dc=beautysalon,dc=local
+objectClass: inetOrgPerson
+uid: ivanova
+cn: Иванова Анна
+sn: Иванова
+userPassword: ivanova123
+
+dn: uid=petrova,ou=people,dc=beautysalon,dc=local
+objectClass: inetOrgPerson
+uid: petrova
+cn: Петрова Мария
+sn: Петрова
+userPassword: petrova123
