@@ -3,16 +3,27 @@
 <head><meta charset="UTF-8"><title>Услуги</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
-<h1>Услуги</h1>
-<div class="container" th:replace="~{fragments :: filterBar(@{/services/new}, '+ Добавить услугу')}"></div>
+<h1 th:text="${readOnly} ? 'Услуги' : 'Услуги'">Услуги</h1>
+
+<th:block th:if="${readOnly}">
+    <div class="container"><div th:replace="~{fragments :: tablesNav}"></div></div>
+    <div class="container" th:replace="~{fragments :: filterBar(null, '')}"></div>
+</th:block>
+<th:block th:unless="${readOnly}">
+    <div class="container" th:replace="~{fragments :: filterBar(@{/services/new}, '+ Добавить услугу')}"></div>
+</th:block>
+
 <table border="1" cellpadding="8">
-    <tr><th>Название</th><th>Категория</th><th>Цена</th><th>Длительность</th><th>Действия</th></tr>
+    <tr>
+        <th>Название</th><th>Категория</th><th>Цена</th><th>Длительность</th>
+        <th th:unless="${readOnly}">Действия</th>
+    </tr>
     <tr th:each="s : ${services}">
         <td th:text="${s.name}"></td>
         <td th:text="${s.category}"></td>
         <td th:text="${#numbers.formatDecimal(s.price, 1, 2)}"></td>
         <td th:text="${s.durationMin}"></td>
-        <td class="actions">
+        <td class="actions" th:unless="${readOnly}">
             <a th:href="@{/services/{id}/edit(id=${s.id})}">Редактировать</a>
             <form th:action="@{/services/{id}/delete(id=${s.id})}" method="post" class="inline-form"
                   onsubmit="return confirm('Деактивировать услугу?')">
@@ -21,6 +32,7 @@
         </td>
     </tr>
 </table>
+
 <div th:replace="~{fragments :: footer}"></div>
 <div th:replace="~{fragments :: filterScript}"></div>
 </body>

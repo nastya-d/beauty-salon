@@ -17,6 +17,7 @@
             <input type="text" name="jobTitle" th:value="${formStaff.jobTitle}" list="jobs" required>
             <datalist id="jobs">
                 <option value="Администратор"></option>
+                <option value="Мастер"></option>
                 <option value="Уборщица"></option>
                 <option value="Директор"></option>
                 <option value="Бухгалтер"></option>
@@ -29,6 +30,20 @@
                            placeholder="+79991234567" pattern="\+?[0-9 ()\-]{10,20}"></p>
         <p>Email: <input type="email" name="email" th:value="${formStaff.email}"
                          pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Формат: name@mail.ru"></p>
+
+        <p>
+            <label><input type="checkbox" name="asMaster" value="true" id="asMaster"
+                          th:checked="${isMaster}" onchange="toggleMaster()">
+                Это мастер (появится в списке мастеров)</label>
+        </p>
+        <p id="masterFields" th:style="${isMaster} ? '' : 'display:none'">
+            Профиль (специализация):
+            <input type="text" name="specialization" th:value="${specialization}" list="types">
+            <datalist id="types">
+                <option th:each="t : ${procedureTypes}" th:value="${t}"></option>
+            </datalist>
+        </p>
+
         <p>Учётная запись (для входа в систему):
             <select name="userId">
                 <option value="">— без входа —</option>
@@ -48,5 +63,11 @@
     <p><a href="/staff">← К списку сотрудников</a></p>
 </div>
 <div th:replace="~{fragments :: footer}"></div>
+<script>
+    function toggleMaster() {
+        document.getElementById('masterFields').style.display =
+            document.getElementById('asMaster').checked ? '' : 'none';
+    }
+</script>
 </body>
 </html>

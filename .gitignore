@@ -41,3 +41,4 @@ out/
 
 ### SQL ###
 db/init/01-schema.sql
+.idea/

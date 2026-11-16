@@ -1,15 +1,17 @@
 package com.beautysalon.controller;
 
+import com.beautysalon.entity.Master;
 import com.beautysalon.entity.Staff;
-import com.beautysalon.entity.User;
 import com.beautysalon.repository.StaffRepository;
 import com.beautysalon.repository.UserRepository;
+import com.beautysalon.service.MasterSyncService;
 import com.beautysalon.util.Validators;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/staff")
@@ -17,10 +19,13 @@ public class StaffController {
 
     private final StaffRepository staffRepository;
     private final UserRepository userRepository;
+    private final MasterSyncService masterSync;
 
-    public StaffController(StaffRepository staffRepository, UserRepository userRepository) {
+    public StaffController(StaffRepository staffRepository, UserRepository userRepository,
+                           MasterSyncService masterSync) {
         this.staffRepository = staffRepository;
         this.userRepository = userRepository;
+        this.masterSync = masterSync;
     }
 
     @GetMapping
@@ -34,7 +39,7 @@ public class StaffController {
         Staff s = new Staff();
         s.setHiredDate(LocalDate.now());
         model.addAttribute("formStaff", s);
-        fillUsers(model);
+        fillForm(model, false, null);
         return "staff-form";
     }
 
@@ -46,24 +51,31 @@ public class StaffController {
                          @RequestParam(required = false) String email,
                          @RequestParam String hiredDate,
                          @RequestParam(required = false) Long userId,
+                         @RequestParam(defaultValue = "false") boolean asMaster,
+                         @RequestParam(required = false) String specialization,
                          Model model) {
         Staff s = new Staff();
         String error = fill(s, fullName, jobTitle, baseSalary, phone, email, hiredDate, userId);
+        if (error == null) error = checkMaster(asMaster, s, specialization);
         if (error != null) {
             model.addAttribute("error", error);
             model.addAttribute("formStaff", s);
-            fillUsers(model);
+            fillForm(model, asMaster, specialization);
             return "staff-form";
         }
         s.setActive(true);
         staffRepository.save(s);
+        masterSync.sync(s, asMaster, specialization);
         return "redirect:/staff";
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        model.addAttribute("formStaff", staffRepository.findById(id).orElseThrow());
-        fillUsers(model);
+        Staff s = staffRepository.findById(id).orElseThrow();
+        Optional<Master> m = masterSync.findByStaff(id);
+        model.addAttribute("formStaff", s);
+        boolean isMaster = m.isPresent() && Boolean.TRUE.equals(m.get().getActive());
+        fillForm(model, isMaster, m.map(Master::getSpecialization).orElse(null));
         return "staff-form";
     }
 
@@ -77,15 +89,18 @@ public class StaffController {
                          @RequestParam String hiredDate,
                          @RequestParam(required = false) Long userId,
                          @RequestParam(defaultValue = "false") boolean active,
+                         @RequestParam(defaultValue = "false") boolean asMaster,
+                         @RequestParam(required = false) String specialization,
                          Model model) {
         Staff shown = new Staff();
         shown.setId(id);
         String error = fill(shown, fullName, jobTitle, baseSalary, phone, email, hiredDate, userId);
+        if (error == null) error = checkMaster(asMaster, shown, specialization);
         shown.setActive(active);
         if (error != null) {
             model.addAttribute("error", error);
             model.addAttribute("formStaff", shown);
-            fillUsers(model);
+            fillForm(model, asMaster, specialization);
             return "staff-form";
         }
         Staff s = staffRepository.findById(id).orElseThrow();
@@ -98,7 +113,22 @@ public class StaffController {
         s.setUser(shown.getUser());
         s.setActive(active);
         staffRepository.save(s);
+        masterSync.sync(s, asMaster, specialization);
         return "redirect:/staff";
+    }
+
+    private void fillForm(Model model, boolean isMaster, String specialization) {
+        model.addAttribute("users", userRepository.findAll());
+        model.addAttribute("isMaster", isMaster);
+        model.addAttribute("specialization", specialization);
+        model.addAttribute("procedureTypes", masterSync.procedureTypeNames());
+    }
+
+    private String checkMaster(boolean asMaster, Staff s, String specialization) {
+        if (!asMaster) return null;
+        if (s.getPhone() == null) return "Для мастера укажите телефон";
+        if (blankToNull(specialization) == null) return "Для мастера укажите профиль (специализацию)";
+        return null;
     }
 
     // заполняет объект из формы; возвращает текст ошибки или null
@@ -124,10 +154,6 @@ public class StaffController {
         String phoneError = Validators.checkPhone(phone);
         if (phoneError != null) return phoneError;
         return Validators.checkEmail(email);
-    }
-
-    private void fillUsers(Model model) {
-        model.addAttribute("users", userRepository.findAll());
     }
 
     private Integer parseInt(String s) {

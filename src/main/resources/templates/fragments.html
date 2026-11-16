@@ -1,6 +1,4 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<body>
+<!-- ШАПКА: только навигация по ролям -->
 <div th:fragment="navbar" class="navbar"
      th:with="isDir=${session.currentUser != null and session.currentUser.role.name() == 'DIRECTOR'},
               isAdm=${session.currentUser != null and session.currentUser.role.name() == 'ADMIN'}">
@@ -12,18 +10,17 @@
         <a href="/masters">Мастера</a>
         <a href="/services">Услуги</a>
         <a href="/appointments">Записи</a>
+        <a href="/salaries">Зарплаты</a>
     </th:block>
 
     <!-- директор -->
     <th:block th:if="${isDir}">
         <a href="/tables">Таблицы</a>
         <a href="/staff">Сотрудники</a>
+        <a href="/salaries">Зарплаты</a>
         <a href="/expenses">Расходы</a>
         <a href="/reports">Отчёты</a>
     </th:block>
-
-    <!-- зарплаты видят оба, но кнопки выплаты скрыты для администратора в salaries.html -->
-    <a th:if="${isAdm or isDir}" href="/salaries">Зарплаты</a>
 
     <span class="user-info">
         <a th:if="${isDir}" href="/users">Пользователи</a>
@@ -35,17 +32,29 @@
         </form>
     </span>
 </div>
-</body>
+
+<!-- ВКЛАДКИ «ТАБЛИЦ» для директора: отдельный блок, в шапку не входит -->
+<div th:fragment="tablesNav" class="toolbar">
+    <a href="/tables/clients">Клиенты</a>
+    <a href="/tables/masters">Мастера</a>
+    <a href="/tables/services">Услуги</a>
+    <a href="/tables/appointments">Записи</a>
+</div>
+
+<!-- ПОДВАЛ -->
 <div th:fragment="footer" class="footer">
     <p>🍮Финансовый учёт салона красоты · Курсовая работа · 2026</p>
 </div>
+
+<!-- ПАНЕЛЬ ФИЛЬТРА: ссылку «добавить» выводим, только если адрес передан -->
 <div th:fragment="filterBar(newUrl, newLabel)" class="toolbar">
-    <a th:href="${newUrl}" th:text="${newLabel}"></a>
+    <a th:if="${newUrl != null}" th:href="${newUrl}" th:text="${newLabel}"></a>
     <input type="text" id="tableFilter" class="table-filter"
            placeholder="Фильтр по всем колонкам..." oninput="filterTable(this.value)">
     <button type="button" onclick="document.getElementById('tableFilter').value=''; filterTable('');">Сбросить</button>
 </div>
 
+<!-- СКРИПТ ФИЛЬТРА -->
 <script th:fragment="filterScript">
     function filterTable(query) {
         const q = (query || '').trim().toLowerCase();
@@ -56,4 +65,3 @@
         });
     }
 </script>
-</html>

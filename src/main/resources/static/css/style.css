@@ -125,7 +125,7 @@ a { color: var(--caramel-dark); }
     max-width: 1240px;
     margin: 0 auto;
     padding: 28px 24px 0;
-    flex: 1 0 auto;
+    flex: 0 0 auto;
     animation: fade-up .45s ease both;
 }
 
@@ -135,7 +135,7 @@ body > *:not(.navbar):not(.footer):not(.container):not(.login-box):not(script) {
     max-width: 992px;
     margin-left: auto;
     margin-right: auto;
-    flex: 1 0 auto;
+    flex: 0 0 auto;
     animation: fade-up .45s ease both;
 }
 
@@ -537,12 +537,12 @@ select option:hover {
     flex-wrap: wrap;
     justify-content: center;
     gap: 18px;
-    max-width: 880px;
+    max-width: 696px;   /* 3 карточки по 220px + 2 промежутка по 18px */
     margin: 10px auto 30px;
 }
 .card {
-    width: 200px;
-    flex: 0 1 200px;
+    width: 220px;
+    flex: 0 1 220px;
     padding: 26px 16px 22px;
     text-align: center;
     background: var(--card);
@@ -747,4 +747,28 @@ button:focus-visible {
 .login-box .ok {
     margin: 14px 0 0;
     padding: 12px 14px;
+}
+
+/* ---------- компактные отступы: заголовок → панель → таблица ---------- */
+h1 {
+    margin: 24px 0 16px;
+}
+.container:has(> .toolbar) {
+    padding-top: 0;
+}
+.toolbar {
+    margin: 0 auto 16px;
+}
+
+form p.client-line {
+    display: block;
+    margin: 0 0 18px;
+    font-size: 16px;
+}
+
+/* панель фильтров и кнопки разделов той же ширины, что и таблица */
+.toolbar {
+    width: calc(100% - 48px);
+    max-width: 992px;
+    margin: 0 auto 16px;
 }

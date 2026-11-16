@@ -8,17 +8,17 @@
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
 <div class="container">
-    <h1 th:text="${master.id == null} ? 'Новый мастер' : 'Редактирование мастера'"></h1>
+    <h1>Профиль мастера</h1>
+    <p><b th:text="${master.fullName}"></b></p>
+    <p class="note">ФИО, телефон, оклад и дату найма меняет директор в разделе «Сотрудники».</p>
 
-    <form th:action="${master.id == null} ? @{/masters} : @{/masters/{id}/edit(id=${master.id})}"
-          method="post" th:object="${master}">
-        <p>ФИО: <input type="text" th:field="*{fullName}" required></p>
-        <p>Телефон: <input type="tel" th:field="*{phone}" required placeholder="+79991234567"
-                           pattern="\+?[0-9 ()\-]{10,20}" title="10–15 цифр, можно с + в начале"></p>
-        <p>Профиль (специализация): <input type="text" th:field="*{specialization}" required></p>
-        <p>Оклад, руб.: <input type="number" min="0" step="1" th:field="*{baseSalary}" required></p>
-        <p>Дата трудоустройства:
-            <input type="date" name="hiredDate" th:value="${master.hiredDate}" required>
+    <form th:action="@{/masters/{id}/edit(id=${master.id})}" method="post">
+        <p>Профиль (специализация):
+            <input type="text" name="specialization" th:value="${master.specialization}"
+                   required list="types">
+            <datalist id="types">
+                <option th:each="t : ${procedureTypes}" th:value="${t}"></option>
+            </datalist>
         </p>
         <button type="submit">Сохранить</button>
         <p th:if="${error}" th:text="${error}" class="error"></p>

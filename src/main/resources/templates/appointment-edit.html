@@ -10,9 +10,9 @@
 <div class="container">
     <h1>Перенос записи</h1>
 
-    <p>Клиент: <b th:text="${appointment.client.fullName}"></b></p>
-
     <form th:action="@{/appointments/{id}/edit(id=${appointment.id})}" method="post">
+        <p class="client-line">Клиент: <b th:text="${appointment.client.fullName}"></b></p>
+
         <p>Новая дата и время:
             <input type="datetime-local" name="apptDatetime" th:value="${appointment.apptDatetime}"
                    min="2020-01-01T00:00" max="2100-12-31T23:59" required>

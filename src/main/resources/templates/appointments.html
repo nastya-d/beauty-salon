@@ -8,14 +8,21 @@
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
 <div class="container">
-    <h1>Записи</h1>
+    <h1 th:text="${readOnly} ? 'Записи' : 'Записи'">Записи</h1>
 
-    <div th:replace="~{fragments :: filterBar(@{/appointments/new}, '+ Новая запись')}"></div>
+    <th:block th:if="${readOnly}">
+        <div th:replace="~{fragments :: tablesNav}"></div>
+        <div th:replace="~{fragments :: filterBar(null, '')}"></div>
+    </th:block>
+    <th:block th:unless="${readOnly}">
+        <div th:replace="~{fragments :: filterBar(@{/appointments/new}, '+ Новая запись')}"></div>
+    </th:block>
 
     <table>
         <tr>
             <th>Дата и время</th><th>Клиент</th><th>Мастер</th><th>Услуга</th>
-            <th>Цена</th><th>Оплачено</th><th>Статус</th><th>Причина отмены</th><th>Действие</th>
+            <th>Цена</th><th>Оплачено</th><th>Статус</th><th>Причина отмены</th>
+            <th th:unless="${readOnly}">Действие</th>
         </tr>
         <tr th:each="a : ${appointments}">
             <td th:text="${a.apptDatetimeFormatted}"></td>
@@ -32,7 +39,7 @@
                 </span>
             </td>
             <td class="note" th:text="${a.cancelReason}"></td>
-            <td class="actions">
+            <td class="actions" th:unless="${readOnly}">
                 <a th:if="${a.status.name() == 'booked'}" th:href="@{/appointments/{id}/pay(id=${a.id})}">Оплатить</a>
                 <a th:if="${a.status.name() == 'booked'}" th:href="@{/appointments/{id}/edit(id=${a.id})}">Перенести</a>
                 <a th:if="${a.status.name() == 'booked'}" th:href="@{/appointments/{id}/cancel(id=${a.id})}">Отменить</a>
