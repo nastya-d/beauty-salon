@@ -35,3 +35,9 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### ENV ###
+.env
+
+### SQL ###
+db/init/01-schema.sql
