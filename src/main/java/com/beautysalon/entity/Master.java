@@ -28,6 +28,12 @@ public class Master {
     @Column(name = "base_salary", nullable = false)
     private Integer baseSalary = 20000;
 
+    @Column(name = "staff_id")
+    private Long staffId;
+
+    public Long getStaffId() { return staffId; }
+    public void setStaffId(Long staffId) { this.staffId = staffId; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

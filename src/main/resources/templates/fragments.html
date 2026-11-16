@@ -1,21 +1,32 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="navbar" class="navbar">
+<div th:fragment="navbar" class="navbar"
+     th:with="isDir=${session.currentUser != null and session.currentUser.role.name() == 'DIRECTOR'},
+              isAdm=${session.currentUser != null and session.currentUser.role.name() == 'ADMIN'}">
     <a href="/">Главная</a>
-    <a href="/clients">Клиенты</a>
-    <a href="/masters">Мастера</a>
-    <a href="/services">Услуги</a>
-    <a href="/appointments">Записи</a>
-    <a th:if="${session.currentUser != null and session.currentUser.role.name() == 'DIRECTOR'}"
-       href="/staff">Сотрудники</a>
-    <a href="/salaries">Зарплаты</a>
-    <a href="/expenses">Расходы</a>
-    <a th:if="${session.currentUser != null and session.currentUser.role.name() == 'DIRECTOR'}"
-       href="/reports">Отчёты</a>
+
+    <!-- администратор -->
+    <th:block th:if="${isAdm}">
+        <a href="/clients">Клиенты</a>
+        <a href="/masters">Мастера</a>
+        <a href="/services">Услуги</a>
+        <a href="/appointments">Записи</a>
+    </th:block>
+
+    <!-- директор -->
+    <th:block th:if="${isDir}">
+        <a href="/tables">Таблицы</a>
+        <a href="/staff">Сотрудники</a>
+        <a href="/expenses">Расходы</a>
+        <a href="/reports">Отчёты</a>
+    </th:block>
+
+    <!-- зарплаты видят оба, но кнопки выплаты скрыты для администратора в salaries.html -->
+    <a th:if="${isAdm or isDir}" href="/salaries">Зарплаты</a>
+
     <span class="user-info">
-        <a th:if="${session.currentUser != null and session.currentUser.role.name() == 'DIRECTOR'}"
-           href="/users">Пользователи</a>
+        <a th:if="${isDir}" href="/users">Пользователи</a>
         <span th:if="${session.currentUser != null}">
             Вы вошли как <a href="/profile" class="user-link"><b th:text="${session.currentUser.fullName}"></b></a>
         </span>

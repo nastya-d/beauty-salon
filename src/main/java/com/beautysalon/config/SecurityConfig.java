@@ -4,6 +4,7 @@ import com.beautysalon.entity.User;
 import com.beautysalon.repository.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -41,8 +42,22 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/css/**", "/error").permitAll()
-                        .requestMatchers("/reports/**", "/api/reports/**", "/users/**", "/staff/**")
+
+                        // директор: деньги и кадры
+                        .requestMatchers("/users/**", "/staff/**", "/reports/**", "/api/reports/**",
+                                "/expenses/**", "/tables/**").hasRole("DIRECTOR")
+
+                        // выплата и удаление зарплат — только директор
+                        .requestMatchers(HttpMethod.POST, "/salaries/*/pay", "/salaries/*/delete")
                         .hasRole("DIRECTOR")
+
+                        // расчёт и просмотр зарплат — оба
+                        .requestMatchers("/salaries/**").hasAnyRole("ADMIN", "DIRECTOR")
+
+                        // клиенты, записи, оплаты, услуги, мастера — администратор
+                        .requestMatchers("/clients/**", "/appointments/**", "/services/**", "/masters/**")
+                        .hasRole("ADMIN")
+
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
@@ -61,11 +76,12 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login?logout")
                         .permitAll())
                 .sessionManagement(session -> session
-                        .maximumSessions(-1)                 // без ограничения числа сессий, но с учётом в реестре
+                        .maximumSessions(-1)
                         .sessionRegistry(sessionRegistry()))
+                // раньше редирект шёл на /clients, а директор туда больше не имеет доступа — получился бы цикл
                 .exceptionHandling(ex -> ex
                         .accessDeniedHandler((request, response, accessDenied) ->
-                                response.sendRedirect("/clients")));
+                                response.sendRedirect("/")));
         return http.build();
     }
 }
