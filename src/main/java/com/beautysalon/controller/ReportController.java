@@ -26,14 +26,14 @@ public class ReportController {
         List<Object[]> masters;
         List<Object[]> services;
         if (month == null || month.isBlank()) {
-            masters = paymentRepository.topMasters(AppointmentStatus.completed);
-            services = paymentRepository.topServices(AppointmentStatus.completed);
+            masters = paymentRepository.topMasters(AppointmentStatus.cancelled);
+            services = paymentRepository.topServices(AppointmentStatus.cancelled);
         } else {
             YearMonth ym = YearMonth.parse(month);
             LocalDateTime from = ym.atDay(1).atStartOfDay();
             LocalDateTime to = ym.plusMonths(1).atDay(1).atStartOfDay();
-            masters = paymentRepository.topMastersBetween(AppointmentStatus.completed, from, to);
-            services = paymentRepository.topServicesBetween(AppointmentStatus.completed, from, to);
+            masters = paymentRepository.topMastersBetween(AppointmentStatus.cancelled, from, to);
+            services = paymentRepository.topServicesBetween(AppointmentStatus.cancelled, from, to);
         }
         model.addAttribute("topMasters", masters.stream().limit(5).toList());
         model.addAttribute("topServices", services.stream().limit(5).toList());

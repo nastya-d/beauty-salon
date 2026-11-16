@@ -28,8 +28,8 @@ public class PaymentController {
         Appointment appointment = appointmentRepository.findById(id).orElseThrow();
 
         // второй ромб BPMN: проверяем ДО показа формы
-        if (appointment.getStatus() != AppointmentStatus.booked) {
-            return "redirect:/appointments";   // не booked — сразу назад к списку
+        if (appointment.getStatus() != AppointmentStatus.booked || paymentService.isPaid(id)) {
+            return "redirect:/appointments";
         }
 
         model.addAttribute("appointment", appointment);
@@ -49,5 +49,15 @@ public class PaymentController {
             model.addAttribute("appointment", appointmentRepository.findById(id).orElseThrow());
             return "payment-form";
         }
+    }
+
+    @PostMapping("/appointments/{id}/complete")
+    public String complete(@PathVariable Long id) {
+        try {
+            paymentService.markCompleted(id);
+        } catch (IllegalStateException e) {
+            // кнопка показывается только там, где действие разрешено; если нет — просто возвращаемся
+        }
+        return "redirect:/appointments";
     }
 }

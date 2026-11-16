@@ -8,6 +8,7 @@ import com.beautysalon.repository.ClientRepository;
 import com.beautysalon.repository.MasterRepository;
 import com.beautysalon.repository.PaymentRepository;
 import com.beautysalon.repository.ServiceRepository;
+import com.beautysalon.util.AppointmentStates;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -77,7 +79,6 @@ public class TablesController {
 
     @GetMapping("/appointments")
     public String appointments(Model model) {
-        // записи в работе сверху, как у администратора
         List<Appointment> list = new ArrayList<>(appointmentRepository.findAllByOrderByApptDatetimeDesc());
         list.sort(Comparator.comparing(a -> !a.getStatus().name().equals("booked")));
 
@@ -85,8 +86,16 @@ public class TablesController {
         for (Object[] row : paymentRepository.paidSumByAppointment()) {
             paid.put((Long) row[0], (BigDecimal) row[1]);
         }
+
+        LocalDateTime now = LocalDateTime.now();
+        Map<Long, String> states = new HashMap<>();
+        for (Appointment a : list) {
+            states.put(a.getId(), AppointmentStates.of(a, paid.containsKey(a.getId()), now));
+        }
+
         model.addAttribute("appointments", list);
         model.addAttribute("paid", paid);
+        model.addAttribute("states", states);
         model.addAttribute("readOnly", true);
         return "appointments";
     }

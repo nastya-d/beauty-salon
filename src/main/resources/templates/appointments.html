@@ -8,7 +8,7 @@
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
 <div class="container">
-    <h1 th:text="${readOnly} ? 'Записи' : 'Записи'">Записи</h1>
+    <h1 th:text="${readOnly} ? 'Записи (только просмотр)' : 'Записи'">Записи</h1>
 
     <th:block th:if="${readOnly}">
         <div th:replace="~{fragments :: tablesNav}"></div>
@@ -24,25 +24,35 @@
             <th>Цена</th><th>Оплачено</th><th>Статус</th><th>Причина отмены</th>
             <th th:unless="${readOnly}">Действие</th>
         </tr>
-        <tr th:each="a : ${appointments}">
+        <tr th:each="a : ${appointments}" th:class="'row-' + ${states[a.id]}">
             <td th:text="${a.apptDatetimeFormatted}"></td>
             <td th:text="${a.client.fullName}"></td>
             <td th:text="${a.master.fullName}"></td>
             <td th:text="${a.service.name}"></td>
             <td th:text="${a.priceFact}"></td>
             <td th:text="${paid[a.id] ?: '—'}"></td>
-            <td th:class="'status-' + ${a.status.name()}">
-                <span th:switch="${a.status.name()}">
+            <td th:class="'status-' + ${states[a.id]}">
+                <span th:switch="${states[a.id]}">
                     <span th:case="'booked'">Забронировано</span>
+                    <span th:case="'prepaid'">Оплачено, ждёт визита</span>
+                    <span th:case="'unpaid'">Не оплачено</span>
+                    <span th:case="'paid'">Оплачено, не отмечено</span>
                     <span th:case="'completed'">Выполнено</span>
                     <span th:case="'cancelled'">Отменено</span>
                 </span>
             </td>
             <td class="note" th:text="${a.cancelReason}"></td>
             <td class="actions" th:unless="${readOnly}">
-                <a th:if="${a.status.name() == 'booked'}" th:href="@{/appointments/{id}/pay(id=${a.id})}">Оплатить</a>
-                <a th:if="${a.status.name() == 'booked'}" th:href="@{/appointments/{id}/edit(id=${a.id})}">Перенести</a>
-                <a th:if="${a.status.name() == 'booked'}" th:href="@{/appointments/{id}/cancel(id=${a.id})}">Отменить</a>
+                <a th:if="${states[a.id] == 'booked' or states[a.id] == 'unpaid'}"
+                   th:href="@{/appointments/{id}/pay(id=${a.id})}">Оплатить</a>
+                <a th:if="${states[a.id] == 'booked' or states[a.id] == 'unpaid' or states[a.id] == 'prepaid'}"
+                   th:href="@{/appointments/{id}/edit(id=${a.id})}">Перенести</a>
+                <a th:if="${states[a.id] == 'booked' or states[a.id] == 'unpaid'}"
+                   th:href="@{/appointments/{id}/cancel(id=${a.id})}">Отменить</a>
+                <form th:if="${states[a.id] == 'paid'}" th:action="@{/appointments/{id}/complete(id=${a.id})}"
+                      method="post" class="inline-form">
+                    <button type="submit">Отметить выполненной</button>
+                </form>
             </td>
         </tr>
     </table>

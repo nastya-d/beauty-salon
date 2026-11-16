@@ -772,3 +772,101 @@ form p.client-line {
     max-width: 992px;
     margin: 0 auto 16px;
 }
+
+/* статусы записей: «Не оплачено» заметно выделяем */
+.status-unpaid {
+    color: #b3261e;
+    font-weight: 700;
+    background: #fdecea;
+    border-radius: 8px;
+}
+.status-paid, .status-prepaid {
+    color: #8a6d00;
+    font-weight: 600;
+}
+
+/* ---------- внимание к неоплаченным записям ---------- */
+
+/* неоплаченная прошедшая запись: вся строка красная, слева яркая полоска */
+tr.row-unpaid td {
+    background: #fdecea !important;
+}
+tr.row-unpaid td:first-child {
+    box-shadow: inset 4px 0 0 #b3261e;
+}
+tr.row-unpaid td.status-unpaid {
+    background: #b3261e !important;
+}
+
+/* оплачено, но визит не отмечен — жёлтый фон, чтобы не забыть отметить */
+tr.row-paid td {
+    background: #fff6d6 !important;
+}
+
+/* завершённые и отменённые — приглушаем, чтобы не спорили с важным */
+tr.row-completed td,
+tr.row-cancelled td {
+    color: #8a7f74;
+}
+tr.row-completed td.status-completed {
+    color: #6b7a5a;
+    font-weight: 500;
+}
+
+/* статус «Не оплачено» — белый текст на красной плашке */
+.status-unpaid {
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    border-radius: 999px;
+}
+
+/* ячейка статуса «Не оплачено» — без плашки, только цвет текста в тон строке */
+tr.row-unpaid td.status-unpaid {
+    background: transparent !important;
+    color: #b3261e !important;
+    font-weight: 700;
+    text-align: left !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* ячейка статуса «Не оплачено» — тот же фон, что у строки, без плашки */
+tr.row-unpaid td.status-unpaid {
+    background: #fdecea !important;
+    color: #b3261e !important;
+    font-weight: 700;
+    text-align: left !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* ---------- цветная полоска слева у строки по статусу ---------- */
+tr[class^="row-"] td:first-child {
+    box-shadow: inset 4px 0 0 transparent;
+}
+
+/* забронировано, визит впереди — тёплая карамель */
+tr.row-booked td:first-child {
+    box-shadow: inset 4px 0 0 #c08a4a;
+}
+/* оплачено, визит впереди — мягкий зелёный */
+tr.row-prepaid td:first-child {
+    box-shadow: inset 4px 0 0 #8fb36b;
+}
+/* оплачено, но не отмечено — жёлтый */
+tr.row-paid td:first-child {
+    box-shadow: inset 4px 0 0 #d4a017;
+}
+/* не оплачено, визит прошёл — красный */
+tr.row-unpaid td:first-child {
+    box-shadow: inset 4px 0 0 #b3261e;
+}
+/* выполнено — насыщенный зелёный */
+tr.row-completed td:first-child {
+    box-shadow: inset 4px 0 0 #4f7a3a;
+}
+/* отменено — серый */
+tr.row-cancelled td:first-child {
+    box-shadow: inset 4px 0 0 #9e9e9e;
+}

@@ -10,6 +10,7 @@ import com.beautysalon.repository.ClientRepository;
 import com.beautysalon.repository.MasterRepository;
 import com.beautysalon.repository.PaymentRepository;
 import com.beautysalon.repository.ServiceRepository;
+import com.beautysalon.util.AppointmentStates;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -54,8 +55,16 @@ public class AppointmentController {
         for (Object[] row : paymentRepository.paidSumByAppointment()) {
             paid.put((Long) row[0], (BigDecimal) row[1]);
         }
+
+        LocalDateTime now = LocalDateTime.now();
+        Map<Long, String> states = new HashMap<>();
+        for (Appointment a : list) {
+            states.put(a.getId(), AppointmentStates.of(a, paid.containsKey(a.getId()), now));
+        }
+
         model.addAttribute("appointments", list);
         model.addAttribute("paid", paid);
+        model.addAttribute("states", states);
         return "appointments";
     }
 
