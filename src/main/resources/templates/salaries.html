@@ -7,44 +7,70 @@
 </head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
-<div class="container">
+<div class="container"
+     th:with="isDir=${session.currentUser != null and session.currentUser.role.name() == 'DIRECTOR'}">
     <h1>Зарплаты</h1>
 
     <div th:replace="~{fragments :: filterBar(@{/salaries/new}, '+ Рассчитать зарплату')}"></div>
 
     <p th:if="${error}" th:text="${error}" class="error"></p>
 
-    <table>
+    <table class="compact-table">
         <tr>
-            <th>Сотрудник</th><th>Тип</th><th>Период</th><th>Оклад</th>
-            <th>Премия / процент</th><th>% премии</th><th>Итого</th><th>Статус</th><th>Действие</th>
+            <th>Сотрудник</th>
+            <th>Оклад</th>
+            <th>Надбавка</th>
+            <th>Начислено</th>
+            <th>НДФЛ 13%</th>
+            <th>На руки</th>
+            <th>Выплачено</th>
+            <th>К доплате</th>
+            <th>Статус</th>
+            <th>Действие</th>
         </tr>
-        <tr th:each="s : ${salaries}">
-            <td th:text="${s.master != null ? s.master.fullName : s.staff.fullName}"></td>
-            <td th:text="${s.master != null ? 'Мастер' : 'Сотрудник'}"></td>
-            <td th:text="${s.period}"></td>
-            <td th:text="${s.baseAmount}"></td>
-            <td th:text="${s.percentAmount}"></td>
-            <td th:text="${s.bonusPercent != null ? s.bonusPercent + '%' : '—'}"></td>
-            <td th:text="${s.total}"></td>
-            <td th:class="${s.paidAt != null} ? 'ok-text' : 'pending-text'"
-                th:text="${s.paidAt != null} ? 'выплачена' : 'не выплачена'"></td>
-            <td class="actions">
-                <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/pay(id=${s.id})}"
-                      method="post" class="inline-form">
-                    <button type="submit">Выплатить</button>
-                </form>
-                <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/recalculate(id=${s.id})}"
-                      method="post" class="inline-form">
-                    <button type="submit">Перерассчитать</button>
-                </form>
-                <form th:if="${s.paidAt == null}" th:action="@{/salaries/{id}/delete(id=${s.id})}"
-                      method="post" class="inline-form"
-                      onsubmit="return confirm('Удалить невыплаченное начисление?')">
-                    <button type="submit">Удалить</button>
-                </form>
-            </td>
-        </tr>
+        <th:block th:each="s, stat : ${salaries}">
+            <tr class="month-divider" th:if="${stat.first or s.period != salaries[stat.index - 1].period}">
+                <td colspan="10" th:text="${s.periodFormatted}">Ноябрь 2026</td>
+            </tr>
+            <tr>
+                <td>
+                    <div th:text="${s.master != null ? s.master.fullName : s.staff.fullName}"></div>
+                    <div class="cell-sub"
+                         th:text="${s.master != null ? 'Мастер' : ('Сотрудник' + (s.bonusPercent != null ? ' · премия ' + s.bonusPercent + '%' : ''))}"></div>
+                </td>
+                <td class="num" th:text="${#numbers.formatDecimal(s.baseAmount, 1, 2)}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(s.percentAmount, 1, 2)}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(s.total, 1, 2)}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(s.ndflAmount, 1, 2)}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(s.netAmount, 1, 2)}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(s.paidAmount, 1, 2)}"></td>
+                <td class="num" th:classappend="${s.hasPending} ? ' pending-text' : ' ok-text'"
+                    th:text="${#numbers.formatDecimal(s.pendingAmount, 1, 2)}"></td>
+                <td th:class="${s.fullyPaid} ? 'ok-text' : 'pending-text'">
+                    <span th:if="${s.fullyPaid}">выплачена</span>
+                    <span th:if="${s.partiallyPaid}">нужна доплата</span>
+                    <span th:if="${s.paidAmount.signum() == 0}">не выплачена</span>
+                </td>
+                <td class="actions">
+                    <form th:if="${isDir and s.hasPending}"
+                          th:action="@{/salaries/{id}/pay(id=${s.id})}"
+                          method="post" class="inline-form">
+                        <button type="submit"
+                                th:text="${s.partiallyPaid} ? 'Доплатить' : 'Выплатить'">Выплатить</button>
+                    </form>
+                    <form th:action="@{/salaries/{id}/recalculate(id=${s.id})}"
+                          method="post" class="inline-form">
+                        <button type="submit">Перерассчитать</button>
+                    </form>
+                    <form th:if="${isDir and s.paidAmount.signum() == 0}"
+                          th:action="@{/salaries/{id}/delete(id=${s.id})}"
+                          method="post" class="inline-form"
+                          onsubmit="return confirm('Удалить невыплаченное начисление?')">
+                        <button type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        </th:block>
     </table>
 </div>
 <div th:replace="~{fragments :: footer}"></div>

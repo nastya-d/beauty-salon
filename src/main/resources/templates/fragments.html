@@ -58,10 +58,33 @@
 <script th:fragment="filterScript">
     function filterTable(query) {
         const q = (query || '').trim().toLowerCase();
-        const rows = document.querySelectorAll('table tr');
-        rows.forEach((row, i) => {
-            if (i === 0) return;
-            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        const tables = document.querySelectorAll('table');
+        tables.forEach(table => {
+            if (table.classList.contains('no-filter')) return;
+            const rows = Array.from(table.querySelectorAll('tr'));
+            let currentDivider = null;
+            let visibleInGroup = 0;
+
+            rows.forEach((row, i) => {
+                if (i === 0) return;
+                if (row.classList.contains('month-divider')) {
+                    if (currentDivider) {
+                        currentDivider.style.display = visibleInGroup > 0 ? '' : 'none';
+                    }
+                    currentDivider = row;
+                    visibleInGroup = 0;
+                    return;
+                }
+                const match = !q
+                    || row.textContent.toLowerCase().includes(q)
+                    || (currentDivider && currentDivider.textContent.toLowerCase().includes(q));
+                row.style.display = match ? '' : 'none';
+                if (match) visibleInGroup++;
+            });
+
+            if (currentDivider) {
+                currentDivider.style.display = visibleInGroup > 0 ? '' : 'none';
+            }
         });
     }
 </script>

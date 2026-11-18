@@ -38,9 +38,6 @@ public interface SalaryRepository extends JpaRepository<Salary, Long> {
     BigDecimal sumTotalBetween(@Param("fromPeriod") String fromPeriod,
                                @Param("toPeriod") String toPeriod);
 
-    Optional<Salary> findFirstByMasterAndPeriodAndPaidAtIsNull(Master master, String period);
-    boolean existsByMasterAndPeriodAndPaidAtIsNotNull(Master master, String period);
-
-    Optional<Salary> findFirstByStaffAndPeriodAndPaidAtIsNull(Staff staff, String period);
-    boolean existsByStaffAndPeriodAndPaidAtIsNotNull(Staff staff, String period);
+    Optional<Salary> findByMasterAndPeriod(Master master, String period);
+    Optional<Salary> findByStaffAndPeriod(Staff staff, String period);
 }

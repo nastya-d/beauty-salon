@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -39,8 +38,12 @@ public class SalaryController {
 
     @GetMapping("/salaries")
     public String salariesPage(Model model) {
-        List<Salary> list = new ArrayList<>(salaryRepository.findAllByOrderByIdDesc());
-        list.sort(Comparator.comparing(s -> s.getPaidAt() != null));
+        List<Salary> list = new ArrayList<>(salaryRepository.findAllByOrderByPeriodDesc());
+        list.sort(Comparator.comparing(Salary::getPeriod).reversed()
+                .thenComparing(s -> !s.isHasPending())
+                .thenComparing(s -> s.getMaster() != null
+                        ? s.getMaster().getFullName()
+                        : s.getStaff().getFullName()));
         model.addAttribute("salaries", list);
         return "salaries";
     }
@@ -82,11 +85,7 @@ public class SalaryController {
     @PreAuthorize("hasRole('DIRECTOR')")
     @PostMapping("/salaries/{id}/pay")
     public String pay(@PathVariable Long id) {
-        Salary salary = salaryRepository.findById(id).orElseThrow();
-        if (salary.getPaidAt() == null) {
-            salary.setPaidAt(LocalDateTime.now());
-            salaryRepository.save(salary);
-        }
+        salaryService.pay(id);
         return "redirect:/salaries";
     }
 
@@ -100,11 +99,13 @@ public class SalaryController {
         return "redirect:/salaries";
     }
 
+    @PreAuthorize("hasRole('DIRECTOR')")
     @PostMapping("/salaries/{id}/delete")
-    public String deleteSalary(@PathVariable Long id) {
-        Salary s = salaryRepository.findById(id).orElseThrow();
-        if (s.getPaidAt() == null) {
-            salaryRepository.delete(s);
+    public String deleteSalary(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            salaryService.deleteUnpaid(id);
+        } catch (IllegalStateException e) {
+            ra.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/salaries";
     }
@@ -121,7 +122,7 @@ public class SalaryController {
     }
 
     private void fillForm(Model model) {
-        model.addAttribute("masters", masterRepository.findAll());
+        model.addAttribute("masters", masterRepository.findByIsActiveTrue());
         model.addAttribute("staff", staffRepository.findByIsActiveTrue());
     }
 }

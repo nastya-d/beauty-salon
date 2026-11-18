@@ -2,7 +2,6 @@ package com.beautysalon;
 
 import com.beautysalon.config.SecurityConfig;
 import com.beautysalon.controller.SalaryController;
-import com.beautysalon.entity.Salary;
 import com.beautysalon.repository.MasterRepository;
 import com.beautysalon.repository.SalaryRepository;
 import com.beautysalon.repository.StaffRepository;
@@ -20,9 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Optional;
-
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -44,7 +41,6 @@ class AccessRulesTest {
 
     MockMvc mvc;
 
-    // собираем MockMvc вручную и явно подключаем фильтр Spring Security
     @BeforeEach
     void setUp() {
         mvc = MockMvcBuilders.webAppContextSetup(context)
@@ -63,32 +59,42 @@ class AccessRulesTest {
     @WithMockUser(roles = "ADMIN")
     void adminCannotPaySalary() throws Exception {
         mvc.perform(post("/salaries/1/pay").with(csrf()))
-                .andExpect(redirectedUrl("/clients"));
-        verify(salaryRepository, never()).save(any());
+                .andExpect(redirectedUrl("/"));
+        verify(salaryService, never()).pay(anyLong());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminCannotDeleteSalary() throws Exception {
+        mvc.perform(post("/salaries/1/delete").with(csrf()))
+                .andExpect(redirectedUrl("/"));
+        verify(salaryService, never()).deleteUnpaid(anyLong());
     }
 
     @Test
     @WithMockUser(roles = "DIRECTOR")
     void directorCanPaySalary() throws Exception {
-        Salary s = new Salary();
-        when(salaryRepository.findById(1L)).thenReturn(Optional.of(s));
-
         mvc.perform(post("/salaries/1/pay").with(csrf()))
                 .andExpect(redirectedUrl("/salaries"));
-        verify(salaryRepository).save(s);
+        verify(salaryService).pay(1L);
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void adminIsSentAwayFromReports() throws Exception {
-        mvc.perform(get("/reports"))
-                .andExpect(redirectedUrl("/clients"));
+    void adminIsSentAwayFromDirectorPages() throws Exception {
+        mvc.perform(get("/reports")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/users")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/tables/clients")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/expenses")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/staff")).andExpect(redirectedUrl("/"));
     }
 
     @Test
-    @WithMockUser(roles = "ADMIN")
-    void adminIsSentAwayFromUsers() throws Exception {
-        mvc.perform(get("/users"))
-                .andExpect(redirectedUrl("/clients"));
+    @WithMockUser(roles = "DIRECTOR")
+    void directorIsSentAwayFromAdminCrudPages() throws Exception {
+        mvc.perform(get("/clients")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/appointments")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/services")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/masters")).andExpect(redirectedUrl("/"));
     }
 }

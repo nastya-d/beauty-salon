@@ -17,12 +17,12 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class SalaryService {
 
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+    public static final BigDecimal NDFL_RATE = new BigDecimal("0.13");
 
     private final SalaryRepository salaryRepository;
     private final AppointmentRepository appointmentRepository;
@@ -39,33 +39,30 @@ public class SalaryService {
         this.staffRepository = staffRepository;
     }
 
-    // ---------- мастер: оклад + процент от завершённых визитов ----------
+    // ---------- мастер: одна строка на месяц, оклад + процент от завершённых визитов ----------
     @Transactional
     public Salary calculateMaster(String period, Long masterId) {
         Master master = masterRepository.findById(masterId).orElseThrow();
 
-        Optional<Salary> open = salaryRepository.findFirstByMasterAndPeriodAndPaidAtIsNull(master, period);
-        if (open.isPresent()) {
-            recalculate(open.get().getId());
-            return open.get();
+        Salary s = salaryRepository.findByMasterAndPeriod(master, period).orElseGet(() -> {
+            Salary created = new Salary();
+            created.setMaster(master);
+            created.setPeriod(period);
+            created.setBaseAmount(BigDecimal.valueOf(master.getBaseSalary()));
+            created.setPaidAmount(BigDecimal.ZERO);
+            return salaryRepository.save(created);
+        });
+
+        // если выплат ещё не было, подтягиваем актуальный оклад мастера
+        if (s.getPaidAmount().signum() == 0) {
+            s.setBaseAmount(BigDecimal.valueOf(master.getBaseSalary()));
         }
 
-        boolean basePaid = salaryRepository.existsByMasterAndPeriodAndPaidAtIsNotNull(master, period);
-        BigDecimal base = basePaid ? BigDecimal.ZERO : BigDecimal.valueOf(master.getBaseSalary());
-
-        Salary s = new Salary();
-        s.setMaster(master);
-        s.setPeriod(period);
-        s.setBaseAmount(base);
-        s.setPercentAmount(BigDecimal.ZERO);
-        s.setTotal(base);
-        salaryRepository.save(s);
-
-        attachVisits(s);
+        recalculateMasterVisits(s);
         return s;
     }
 
-    // ---------- сотрудник: оклад + премия (процент от оклада, задаётся при расчёте) ----------
+    // ---------- сотрудник: одна строка на месяц, оклад + премия в % ----------
     @Transactional
     public Salary calculateStaff(String period, Long staffId, BigDecimal bonusPercent) {
         Staff staff = staffRepository.findById(staffId).orElseThrow();
@@ -73,73 +70,123 @@ public class SalaryService {
             throw new IllegalArgumentException("Укажите процент премии");
         }
 
-        Optional<Salary> open = salaryRepository.findFirstByStaffAndPeriodAndPaidAtIsNull(staff, period);
-        Salary s;
-        if (open.isPresent()) {
-            s = open.get();
-            s.setBonusPercent(bonusPercent);
-        } else {
-            boolean basePaid = salaryRepository.existsByStaffAndPeriodAndPaidAtIsNotNull(staff, period);
-            s = new Salary();
-            s.setStaff(staff);
-            s.setPeriod(period);
-            s.setBonusPercent(bonusPercent);
-            s.setBaseAmount(basePaid ? BigDecimal.ZERO : BigDecimal.valueOf(staff.getBaseSalary()));
+        Salary s = salaryRepository.findByStaffAndPeriod(staff, period).orElseGet(() -> {
+            Salary created = new Salary();
+            created.setStaff(staff);
+            created.setPeriod(period);
+            created.setBaseAmount(BigDecimal.valueOf(staff.getBaseSalary()));
+            created.setPaidAmount(BigDecimal.ZERO);
+            return created;
+        });
+
+        if (s.getPaidAmount().signum() == 0) {
+            s.setBaseAmount(BigDecimal.valueOf(staff.getBaseSalary()));
         }
+
+        s.setBonusPercent(bonusPercent);
         applyStaffPremium(s);
+        recalculateTotals(s);
         return salaryRepository.save(s);
     }
 
+    // перерасчёт работает в том числе после выплаты — доначисляет новые визиты в ту же строку
     @Transactional
     public void recalculate(Long salaryId) {
         Salary s = salaryRepository.findById(salaryId).orElseThrow();
-        if (s.getPaidAt() != null) {
-            throw new IllegalStateException("Выплаченная зарплата не подлежит перерасчёту");
-        }
 
         if (s.getStaff() != null) {
+            if (s.getPaidAmount().signum() == 0) {
+                s.setBaseAmount(BigDecimal.valueOf(s.getStaff().getBaseSalary()));
+            }
             applyStaffPremium(s);
+            recalculateTotals(s);
             salaryRepository.save(s);
             return;
         }
 
-        List<Appointment> own = appointmentRepository.findBySalary(s);
-        own.forEach(a -> a.setSalary(null));
-        appointmentRepository.saveAll(own);
-        appointmentRepository.flush();
-        attachVisits(s);
+        if (s.getPaidAmount().signum() == 0) {
+            s.setBaseAmount(BigDecimal.valueOf(s.getMaster().getBaseSalary()));
+        }
+        recalculateMasterVisits(s);
     }
 
-    // премия = оклад сотрудника × процент / 100
+    // выплата или доплата остатка директором
+    @Transactional
+    public void pay(Long salaryId) {
+        Salary s = salaryRepository.findById(salaryId).orElseThrow();
+        if (s.getPendingAmount().signum() > 0) {
+            s.setPaidAmount(s.getNetAmount());
+            s.setPaidAt(LocalDateTime.now());
+            salaryRepository.save(s);
+        }
+    }
+
+    // удаление разрешено только если ещё не было ни одной выплаты
+    @Transactional
+    public void deleteUnpaid(Long salaryId) {
+        Salary s = salaryRepository.findById(salaryId).orElseThrow();
+        if (s.getPaidAmount().signum() > 0) {
+            throw new IllegalStateException("Нельзя удалить начисление, по которому уже произведена выплата");
+        }
+        List<Appointment> linked = appointmentRepository.findBySalary(s);
+        if (!linked.isEmpty()) {
+            linked.forEach(a -> a.setSalary(null));
+            appointmentRepository.saveAll(linked);
+        }
+        salaryRepository.delete(s);
+    }
+
     private void applyStaffPremium(Salary s) {
-        BigDecimal fullBase = BigDecimal.valueOf(s.getStaff().getBaseSalary());
-        BigDecimal premium = fullBase.multiply(s.getBonusPercent())
+        BigDecimal bonusPct = s.getBonusPercent() == null ? BigDecimal.ZERO : s.getBonusPercent();
+        BigDecimal premium = s.getBaseAmount().multiply(bonusPct)
                 .divide(HUNDRED, 2, RoundingMode.HALF_UP);
         s.setPercentAmount(premium);
-        s.setTotal(s.getBaseAmount().add(premium));
     }
 
-    // берём завершённые визиты месяца, которые ещё не вошли ни в одну выплату
-    private void attachVisits(Salary salary) {
-        YearMonth ym = YearMonth.parse(salary.getPeriod());
+    private void recalculateMasterVisits(Salary s) {
+        YearMonth ym = YearMonth.parse(s.getPeriod());
         LocalDateTime from = ym.atDay(1).atStartOfDay();
         LocalDateTime to = ym.plusMonths(1).atDay(1).atStartOfDay();
 
+        // привязываем новые завершённые визиты месяца к этой строке зарплаты
         List<Appointment> free = appointmentRepository
                 .findByMasterAndStatusAndSalaryIsNullAndApptDatetimeBetween(
-                        salary.getMaster(), AppointmentStatus.completed, from, to);
-
-        BigDecimal percent = BigDecimal.ZERO;
-        for (Appointment a : free) {
-            BigDecimal rate = a.getService().getType().getPercentRate();
-            BigDecimal part = a.getPriceFact().multiply(rate).divide(HUNDRED, 2, RoundingMode.HALF_UP);
-            percent = percent.add(part);
-            a.setSalary(salary);
+                        s.getMaster(), AppointmentStatus.completed, from, to);
+        if (!free.isEmpty()) {
+            free.forEach(a -> a.setSalary(s));
+            appointmentRepository.saveAll(free);
         }
-        appointmentRepository.saveAll(free);
 
-        salary.setPercentAmount(percent);
-        salary.setTotal(salary.getBaseAmount().add(percent));
-        salaryRepository.save(salary);
+        // суммируем процент по всем завершённым визитам, привязанным к этой строке
+        List<Appointment> allVisits = appointmentRepository.findBySalary(s);
+        BigDecimal percent = BigDecimal.ZERO;
+        for (Appointment a : allVisits) {
+            if (a.getStatus() == AppointmentStatus.completed) {
+                BigDecimal rate = a.getService().getType().getPercentRate();
+                BigDecimal part = a.getPriceFact().multiply(rate)
+                        .divide(HUNDRED, 2, RoundingMode.HALF_UP);
+                percent = percent.add(part);
+            }
+        }
+        s.setPercentAmount(percent);
+        recalculateTotals(s);
+        salaryRepository.save(s);
+    }
+
+    private void recalculateTotals(Salary s) {
+        BigDecimal accrued = s.getBaseAmount().add(s.getPercentAmount())
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal ndfl = accrued.multiply(NDFL_RATE)
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal net = accrued.subtract(ndfl);
+
+        BigDecimal paid = s.getPaidAmount() == null ? BigDecimal.ZERO : s.getPaidAmount();
+        if (net.compareTo(paid) < 0) {
+            throw new IllegalStateException(
+                    "Сумма на руки (" + net + ") не может стать меньше уже выплаченной (" + paid + ")");
+        }
+        s.setTotal(accrued);
+        s.setNdflAmount(ndfl);
+        s.setNetAmount(net);
     }
 }
