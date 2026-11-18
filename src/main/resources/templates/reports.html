@@ -13,10 +13,41 @@
     <h1>Финансовая отчетность</h1>
 
     <form method="get" action="/reports" class="search-form">
+        <input type="hidden" name="sort" th:value="${sort}">
         <input type="month" name="month" th:value="${month}">
         <button type="submit" class="btn">Применить</button>
         <a class="btn" href="/reports">Сбросить</a>
     </form>
+
+    <!-- Сводка доходов, расходов и налогов -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label" th:text="'Выручка (' + ${periodLabel} + ')'">Выручка</div>
+            <div class="kpi-val" th:text="${#numbers.formatDecimal(grossIncome, 1, 2)} + ' ₽'"></div>
+            <div class="kpi-sub" th:text="'Без НДС: ' + ${#numbers.formatDecimal(netRevenue, 1, 2)} + ' ₽'"></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">НДС (22%)</div>
+            <div class="kpi-val" th:text="${#numbers.formatDecimal(vatTotal, 1, 2)} + ' ₽'"></div>
+            <div class="kpi-sub">Выделен с оплат</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Расходы + ЗП</div>
+            <div class="kpi-val" th:text="${#numbers.formatDecimal(expensesOnly.add(salariesPaid), 1, 2)} + ' ₽'"></div>
+            <div class="kpi-sub" th:text="'Расходы: ' + ${#numbers.formatDecimal(expensesOnly, 1, 2)} + ' · ЗП: ' + ${#numbers.formatDecimal(salariesPaid, 1, 2)}"></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">НДФЛ (13%)</div>
+            <div class="kpi-val" th:text="${#numbers.formatDecimal(ndflTotal, 1, 2)} + ' ₽'"></div>
+            <div class="kpi-sub" th:text="'Все налоги: ' + ${#numbers.formatDecimal(taxesTotal, 1, 2)} + ' ₽'"></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Чистая прибыль</div>
+            <div class="kpi-val" th:classappend="${netProfit.signum() >= 0} ? ' ok-text' : ' status-cancelled'"
+                 th:text="${#numbers.formatDecimal(netProfit, 1, 2)} + ' ₽'"></div>
+            <div class="kpi-sub">После расходов и налогов</div>
+        </div>
+    </div>
 
     <div class="reports-grid">
         <div class="reports-left">
@@ -26,40 +57,48 @@
                 <div class="chart-box-fill"><canvas id="incomeChart"></canvas></div>
             </div>
             <div class="chart-card">
-                <h2>Зарплаты мастеров</h2>
+                <h2>Зарплаты сотрудников (начислено)</h2>
                 <div class="chart-box-fill"><canvas id="salaryChart"></canvas></div>
             </div>
         </div>
         <div class="reports-right">
             <div class="chart-card">
-                <h2>Структура расходов</h2>
+                <h2>Структура расходов и налогов</h2>
                 <p class="chart-total" id="expenseTotal"></p>
                 <div class="chart-box-fill"><canvas id="expenseChart"></canvas></div>
             </div>
         </div>
     </div>
 
+    <!-- Переключатель Топ-5 лучших / худших -->
+    <div class="toggle-bar">
+        <a th:href="@{/reports(month=${month}, sort='best')}"
+           class="toggle-btn" th:classappend="${sort == 'best'} ? ' active'">Топ-5 лучших</a>
+        <a th:href="@{/reports(month=${month}, sort='worst')}"
+           class="toggle-btn" th:classappend="${sort == 'worst'} ? ' active'">Топ-5 худших</a>
+    </div>
+
     <div class="two-col">
         <div>
-            <h2>Топ-5 мастеров по выручке</h2>
+            <h2 th:text="${sort == 'best'} ? 'Топ-5 лучших мастеров по выручке' : 'Топ-5 худших мастеров по выручке'"></h2>
             <div class="table-wrap">
                 <table>
                     <tr><th>Мастер</th><th>Выручка</th></tr>
                     <tr th:each="m : ${topMasters}">
                         <td th:text="${m[0]}"></td>
-                        <td th:text="${m[1]}"></td>
+                        <td th:text="${#numbers.formatDecimal(m[1], 1, 2)}"></td>
                     </tr>
                 </table>
             </div>
         </div>
         <div>
-            <h2>Топ-5 услуг по выручке</h2>
+            <h2 th:text="${sort == 'best'} ? 'Топ-5 лучших услуг по выручке' : 'Топ-5 худших услуг по выручке'"></h2>
             <div class="table-wrap">
                 <table>
                     <tr><th>Услуга</th><th>Выручка</th></tr>
                     <tr th:each="s : ${topServices}">
                         <td th:text="${s[0]}"></td>
-                        <td th:text="${s[1]}"></td>
+                        <td th:text="${#numbers.formatDecimal(s[1], 1, 2)}"></td>
                     </tr>
                 </table>
             </div>
@@ -75,7 +114,7 @@
 
     Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
     Chart.defaults.color = '#5c4033';
-    const PALETTE = ['#d08f52', '#a8703a', '#fbe9a8', '#7a5440', '#e9b97a', '#c9a27a'];
+    const PALETTE = ['#d08f52', '#a8703a', '#fbe9a8', '#7a5440', '#5f8d4e', '#4a7c9b', '#b3402e', '#c9a27a'];
 
     function showTotal(totalId, text) {
         if (totalId) document.getElementById(totalId).textContent = text;
@@ -130,7 +169,7 @@
     }
 
     drawChart('incomeChart',  '/api/reports/income-by-month', 'Доходы, руб.', 'bar', 'incomeTotal');
-    drawChart('expenseChart', '/api/reports/expenses-by-category' + suffix, 'Расходы, руб.', 'doughnut', 'expenseTotal');
+    drawChart('expenseChart', '/api/reports/expenses-by-category' + suffix, 'Расходы и налоги, руб.', 'doughnut', 'expenseTotal');
     drawChart('salaryChart',  '/api/reports/salaries-by-master' + suffix, 'Зарплаты, руб.', 'bar');
 </script>
 </body>

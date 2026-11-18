@@ -895,3 +895,62 @@ tr.cat-ads td:first-child         { box-shadow: inset 3px 0 0 #d4a017; } /* Ре
 tr.cat-equipment td:first-child   { box-shadow: inset 3px 0 0 #7a5440; } /* Оборудование — шоколадный */
 tr.cat-household td:first-child   { box-shadow: inset 3px 0 0 #4d8b86; } /* Хозтовары — бирюзовый */
 tr.cat-other td:first-child       { box-shadow: inset 3px 0 0 #a89078; } /* Прочее — тауп */
+
+/* ---------- карточки налогов и переключатель Топ-5 ---------- */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin: 6px 0 22px;
+}
+.kpi-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px 16px;
+    border-bottom: 3px solid var(--caramel);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+.kpi-label {
+    font-size: 12.5px;
+    color: var(--choco);
+    font-weight: 600;
+}
+.kpi-val {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--brown);
+    margin: 4px 0;
+}
+.kpi-sub {
+    font-size: 12px;
+    color: #8a7360;
+}
+.toggle-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0 10px;
+}
+.toggle-btn {
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: var(--cream-deep);
+    color: var(--brown);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+}
+.toggle-btn:hover {
+    background: var(--border);
+}
+.toggle-btn.active {
+    background: linear-gradient(180deg, #dca167 0%, var(--caramel-dark) 100%);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(168, 112, 58, .35);
+}
+@media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

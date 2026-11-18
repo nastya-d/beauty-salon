@@ -38,14 +38,19 @@ public interface SalaryRepository extends JpaRepository<Salary, Long> {
     BigDecimal sumTotalBetween(@Param("fromPeriod") String fromPeriod,
                                @Param("toPeriod") String toPeriod);
 
-    Optional<Salary> findByMasterAndPeriod(Master master, String period);
-    Optional<Salary> findByStaffAndPeriod(Staff staff, String period);
-
     @Query("SELECT s.period, SUM(s.paidAmount) FROM Salary s " +
             "WHERE s.paidAmount > 0 GROUP BY s.period ORDER BY s.period DESC")
     List<Object[]> sumPaidByPeriod();
 
-    @Query("SELECT SUM(s.paidAmount) FROM Salary s WHERE s.period >= :fromPeriod AND s.period <= :toPeriod")
+    @Query("SELECT COALESCE(SUM(s.paidAmount), 0) FROM Salary s WHERE s.period >= :fromPeriod AND s.period <= :toPeriod")
     BigDecimal sumPaidBetween(@Param("fromPeriod") String fromPeriod,
                               @Param("toPeriod") String toPeriod);
+
+    @Query("SELECT COALESCE(SUM(s.ndflAmount), 0) FROM Salary s " +
+            "WHERE s.paidAmount > 0 AND s.period >= :fromPeriod AND s.period <= :toPeriod")
+    BigDecimal sumNdflBetween(@Param("fromPeriod") String fromPeriod,
+                              @Param("toPeriod") String toPeriod);
+
+    Optional<Salary> findByMasterAndPeriod(Master master, String period);
+    Optional<Salary> findByStaffAndPeriod(Staff staff, String period);
 }
