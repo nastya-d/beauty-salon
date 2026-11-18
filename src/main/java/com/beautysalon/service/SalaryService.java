@@ -1,14 +1,8 @@
 package com.beautysalon.service;
 
-import com.beautysalon.entity.Appointment;
-import com.beautysalon.entity.Master;
-import com.beautysalon.entity.Salary;
-import com.beautysalon.entity.Staff;
+import com.beautysalon.entity.*;
 import com.beautysalon.enums.AppointmentStatus;
-import com.beautysalon.repository.AppointmentRepository;
-import com.beautysalon.repository.MasterRepository;
-import com.beautysalon.repository.SalaryRepository;
-import com.beautysalon.repository.StaffRepository;
+import com.beautysalon.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,15 +22,17 @@ public class SalaryService {
     private final AppointmentRepository appointmentRepository;
     private final MasterRepository masterRepository;
     private final StaffRepository staffRepository;
+    private final PaymentRepository paymentRepository;
 
     public SalaryService(SalaryRepository salaryRepository,
                          AppointmentRepository appointmentRepository,
                          MasterRepository masterRepository,
-                         StaffRepository staffRepository) {
+                         StaffRepository staffRepository, PaymentRepository paymentRepository) {
         this.salaryRepository = salaryRepository;
         this.appointmentRepository = appointmentRepository;
         this.masterRepository = masterRepository;
         this.staffRepository = staffRepository;
+        this.paymentRepository = paymentRepository;
     }
 
     // ---------- мастер: одна строка на месяц, оклад + процент от завершённых визитов ----------
@@ -162,8 +158,11 @@ public class SalaryService {
         BigDecimal percent = BigDecimal.ZERO;
         for (Appointment a : allVisits) {
             if (a.getStatus() == AppointmentStatus.completed) {
+                BigDecimal baseForPercent = paymentRepository.findFirstByAppointmentIdOrderByIdDesc(a.getId())
+                        .map(Payment::getAmount)
+                        .orElse(a.getPriceFact());
                 BigDecimal rate = a.getService().getType().getPercentRate();
-                BigDecimal part = a.getPriceFact().multiply(rate)
+                BigDecimal part = baseForPercent.multiply(rate)
                         .divide(HUNDRED, 2, RoundingMode.HALF_UP);
                 percent = percent.add(part);
             }

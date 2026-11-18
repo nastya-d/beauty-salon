@@ -1,26 +1,117 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Оплата визита</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${editMode} ? 'Редактирование оплаты' : 'Оплата визита'">Оплата визита</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
-<div class="container"></div>
-<h1>Оплата визита</h1>
-<form th:action="@{/appointments/{id}/pay(id=${appointment.id})}" method="post">
-    <p>Клиент: <b th:text="${appointment.client.fullName}"></b></p>
-    <p>Мастер: <b th:text="${appointment.master.fullName}"></b></p>
-    <p>Услуга: <b th:text="${appointment.service.name}"></b></p>
-    <p>Сумма: <input type="number" step="0.01" min="0" name="amount"
-                     th:value="${appointment.priceFact}" required> руб.</p>
-    <p>Способ оплаты:
-        <select name="method">
-            <option value="cash">Наличные</option>
-            <option value="card">Карта</option>
-        </select>
-    </p>
-    <button type="submit">Провести оплату</button>
-    <p th:if="${error}" th:text="${error}" style="color: red"></p>
-</form>
-<p><a href="/appointments">← К списку записей</a></p>
+<div class="container">
+    <h1 th:text="${editMode} ? 'Редактирование оплаты' : 'Оплата визита'">Оплата визита</h1>
+
+    <form th:action="${editMode} ? @{/payments/{id}/edit(id=${payment.id})} : @{/appointments/{id}/pay(id=${appointment.id})}"
+          method="post">
+        <p class="client-line">
+            Клиент: <b th:text="${appointment.client.fullName}"></b><br>
+            Мастер: <b th:text="${appointment.master.fullName}"></b> ·
+            Услуга: <b th:text="${appointment.service.name}"></b> ·
+            Цена: <b id="basePrice" th:text="${appointment.priceFact}"></b> руб.
+        </p>
+
+        <p th:if="${birthdayEligible}" class="ok">
+            🎂 У клиента день рождения (±3 дня) — применена скидка <span th:text="${birthdayDiscount}"></span>%!
+        </p>
+
+        <p>Тип скидки:
+            <select id="discountPreset" onchange="applyPreset()">
+                <option value="0" data-reason=""
+                        th:selected="${initialDiscountPercent == null or initialDiscountPercent.signum() == 0}">Без скидки (0%)</option>
+                <option th:value="${birthdayDiscount}" data-reason="День рождения (±3 дня)"
+                        th:selected="${initialDiscountPercent != null and initialDiscountPercent.compareTo(birthdayDiscount) == 0 and (initialDiscountReason == null or initialDiscountReason.contains('День рождения'))}">
+                    День рождения (<span th:text="${birthdayDiscount}"></span>%)
+                </option>
+                <option value="15" data-reason="Скидка сотрудника"
+                        th:selected="${initialDiscountReason != null and initialDiscountReason.contains('сотрудника')}">
+                    Скидка сотрудника (15%)
+                </option>
+                <option value="custom" data-reason="Другая скидка"
+                        th:selected="${initialDiscountPercent != null and initialDiscountPercent.signum() > 0 and !#strings.contains(initialDiscountReason ?: '', 'День рождения') and !#strings.contains(initialDiscountReason ?: '', 'сотрудника')}">
+                    Другая скидка (указать %)
+                </option>
+            </select>
+        </p>
+
+        <p>Скидка, %:
+            <input type="number" step="0.01" min="0" max="100" id="discountPercent" name="discountPercent"
+                   th:value="${initialDiscountPercent ?: 0}" oninput="recalcFromPercent()">
+        </p>
+
+        <p>Причина скидки:
+            <input type="text" id="discountReason" name="discountReason"
+                   th:value="${initialDiscountReason}" placeholder="например, День рождения">
+        </p>
+
+        <p>Итого к оплате, руб.:
+            <input type="number" step="0.01" min="0" id="amount" name="amount"
+                   th:value="${editMode ? payment.amount : appointment.priceFact}"
+                   oninput="recalcVatOnly()" required>
+        </p>
+
+        <p class="cell-sub" style="text-align:center; display:block;" id="vatPreview">
+            В том числе НДС (<span th:text="${vatRate}"></span>%): 0.00 руб.
+        </p>
+
+        <p>Способ оплаты:
+            <select name="method">
+                <option value="cash" th:selected="${editMode and payment.method.name() == 'cash'}">Наличные</option>
+                <option value="card" th:selected="${editMode and payment.method.name() == 'card'}">Карта</option>
+            </select>
+        </p>
+
+        <button type="submit" th:text="${editMode} ? 'Сохранить изменения' : 'Провести оплату'"></button>
+        <p th:if="${error}" th:text="${error}" class="error"></p>
+    </form>
+
+    <p><a th:href="${editMode} ? '/payments' : '/appointments'">← Назад</a></p>
+</div>
 <div th:replace="~{fragments :: footer}"></div>
+
+<script th:inline="javascript">
+    const basePrice = Number(/*[[${appointment.priceFact}]]*/ 0);
+    const vatRate = Number(/*[[${vatRate}]]*/ 22);
+    const isEdit = /*[[${editMode}]]*/ false;
+
+    function applyPreset() {
+        const sel = document.getElementById('discountPreset');
+        const opt = sel.options[sel.selectedIndex];
+        const reason = opt.getAttribute('data-reason') || '';
+        document.getElementById('discountReason').value = reason;
+        if (sel.value !== 'custom') {
+            document.getElementById('discountPercent').value = sel.value;
+            recalcFromPercent();
+        }
+    }
+
+    function recalcFromPercent() {
+        const pct = Math.max(0, Math.min(100, Number(document.getElementById('discountPercent').value || 0)));
+        const finalSum = Math.max(0, basePrice * (100 - pct) / 100);
+        document.getElementById('amount').value = finalSum.toFixed(2);
+        recalcVatOnly();
+    }
+
+    function recalcVatOnly() {
+        const sum = Math.max(0, Number(document.getElementById('amount').value || 0));
+        const vat = sum * vatRate / (100 + vatRate);
+        document.getElementById('vatPreview').textContent =
+            'В том числе НДС (' + vatRate.toFixed(0) + '%): ' + vat.toFixed(2) + ' руб.';
+    }
+
+    if (!isEdit) {
+        recalcFromPercent();
+    } else {
+        recalcVatOnly();
+    }
+</script>
 </body>
 </html>

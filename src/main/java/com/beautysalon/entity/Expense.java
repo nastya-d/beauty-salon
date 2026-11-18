@@ -23,6 +23,12 @@ public class Expense {
 
     private String comment;
 
+    @Column(name = "recurring_id")
+    private Long recurringId;
+
+    @Column(name = "recurring_period", length = 7)
+    private String recurringPeriod;
+
     // getters/setters
     public Long getId() {
         return id;
@@ -63,4 +69,10 @@ public class Expense {
     public void setComment(String comment) {
         this.comment = comment;
     }
+
+    public Long getRecurringId() { return recurringId; }
+    public void setRecurringId(Long recurringId) { this.recurringId = recurringId; }
+
+    public String getRecurringPeriod() { return recurringPeriod; }
+    public void setRecurringPeriod(String recurringPeriod) { this.recurringPeriod = recurringPeriod; }
 }

@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
@@ -52,4 +53,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<Object[]> topServicesBetween(@Param("status") AppointmentStatus status,
                                       @Param("from") LocalDateTime from,
                                       @Param("to") LocalDateTime to);
+
+    Optional<Payment> findFirstByAppointmentIdOrderByIdDesc(Long appointmentId);
+
+    List<Payment> findAllByOrderByIdDesc();
 }

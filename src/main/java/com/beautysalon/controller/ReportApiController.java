@@ -54,9 +54,9 @@ public class ReportApiController {
         List<Object[]> rows = new ArrayList<>(
                 expenseRepository.sumAmountByCategoryBetween(first.atDay(1), last.plusMonths(1).atDay(1)));
 
-        BigDecimal salaries = salaryRepository.sumTotalBetween(first.toString(), last.toString());
+        BigDecimal salaries = salaryRepository.sumPaidBetween(first.toString(), last.toString());
         if (salaries != null && salaries.signum() > 0) {
-            rows.add(new Object[]{"Зарплаты мастеров", salaries});
+            rows.add(new Object[]{"Зарплаты (выплачено)", salaries});
         }
         return rows;
     }

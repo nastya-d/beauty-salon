@@ -1,9 +1,6 @@
 package com.beautysalon.controller;
 
-import com.beautysalon.entity.Appointment;
-import com.beautysalon.entity.Client;
-import com.beautysalon.entity.Master;
-import com.beautysalon.entity.SalonService;
+import com.beautysalon.entity.*;
 import com.beautysalon.enums.AppointmentStatus;
 import com.beautysalon.repository.AppointmentRepository;
 import com.beautysalon.repository.ClientRepository;
@@ -55,6 +52,12 @@ public class AppointmentController {
         for (Object[] row : paymentRepository.paidSumByAppointment()) {
             paid.put((Long) row[0], (BigDecimal) row[1]);
         }
+
+        Map<Long, Payment> payments = new HashMap<>();
+        for (Payment p : paymentRepository.findAll()) {
+            payments.put(p.getAppointmentId(), p);
+        }
+        model.addAttribute("payments", payments);
 
         LocalDateTime now = LocalDateTime.now();
         Map<Long, String> states = new HashMap<>();

@@ -2,6 +2,7 @@ package com.beautysalon.controller;
 
 import com.beautysalon.entity.Appointment;
 import com.beautysalon.entity.Master;
+import com.beautysalon.entity.Payment;
 import com.beautysalon.entity.SalonService;
 import com.beautysalon.repository.AppointmentRepository;
 import com.beautysalon.repository.ClientRepository;
@@ -23,7 +24,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// вкладка «Таблицы» для директора: только просмотр, без кнопок изменения
 @Controller
 @RequestMapping("/tables")
 @PreAuthorize("hasRole('DIRECTOR')")
@@ -87,6 +87,11 @@ public class TablesController {
             paid.put((Long) row[0], (BigDecimal) row[1]);
         }
 
+        Map<Long, Payment> payments = new HashMap<>();
+        for (Payment p : paymentRepository.findAll()) {
+            payments.put(p.getAppointmentId(), p);
+        }
+
         LocalDateTime now = LocalDateTime.now();
         Map<Long, String> states = new HashMap<>();
         for (Appointment a : list) {
@@ -95,6 +100,7 @@ public class TablesController {
 
         model.addAttribute("appointments", list);
         model.addAttribute("paid", paid);
+        model.addAttribute("payments", payments);
         model.addAttribute("states", states);
         model.addAttribute("readOnly", true);
         return "appointments";

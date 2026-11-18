@@ -870,3 +870,28 @@ tr.row-completed td:first-child {
 tr.row-cancelled td:first-child {
     box-shadow: inset 4px 0 0 #9e9e9e;
 }
+
+/* убираем выделение цветом/жирностью для зарплат — все строки в расходах одинаковые */
+.badge-auto {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--butter);
+    color: var(--brown-deep);
+    font-size: 11px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+/* цветная полоска слева для каждой категории расходов (толщина 3px, как в записях) */
+tr[class^="cat-"] td:first-child { box-shadow: inset 3px 0 0 transparent; }
+tr.cat-salary td:first-child      { box-shadow: inset 3px 0 0 #d08f52; } /* Зарплаты — карамель */
+tr.cat-rent td:first-child        { box-shadow: inset 3px 0 0 #b3402e; } /* Аренда — терракотовый */
+tr.cat-materials td:first-child   { box-shadow: inset 3px 0 0 #5f8d4e; } /* Материалы — оливковый */
+tr.cat-utilities td:first-child   { box-shadow: inset 3px 0 0 #4a7c9b; } /* Коммуналка — синий */
+tr.cat-internet td:first-child    { box-shadow: inset 3px 0 0 #7b6d9e; } /* Интернет — индиго */
+tr.cat-ads td:first-child         { box-shadow: inset 3px 0 0 #d4a017; } /* Реклама — горчичный */
+tr.cat-equipment td:first-child   { box-shadow: inset 3px 0 0 #7a5440; } /* Оборудование — шоколадный */
+tr.cat-household td:first-child   { box-shadow: inset 3px 0 0 #4d8b86; } /* Хозтовары — бирюзовый */
+tr.cat-other td:first-child       { box-shadow: inset 3px 0 0 #a89078; } /* Прочее — тауп */

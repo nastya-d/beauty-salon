@@ -19,4 +19,9 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     @Query("SELECT e.category, SUM(e.amount) FROM Expense e " +
             "WHERE e.expDate >= :from AND e.expDate < :to GROUP BY e.category")
     List<Object[]> sumAmountByCategoryBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    boolean existsByRecurringIdAndRecurringPeriod(Long recurringId, String recurringPeriod);
+
+    @Query("SELECT DISTINCT e.category FROM Expense e ORDER BY e.category")
+    List<String> findDistinctCategories();
 }

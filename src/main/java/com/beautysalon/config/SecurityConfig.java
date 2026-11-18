@@ -45,7 +45,7 @@ public class SecurityConfig {
 
                         // директор: деньги и кадры
                         .requestMatchers("/users/**", "/staff/**", "/reports/**", "/api/reports/**",
-                                "/expenses/**", "/tables/**").hasRole("DIRECTOR")
+                                "/expenses/**", "/tables/**", "/payments/**").hasRole("DIRECTOR")
 
                         // выплата и удаление зарплат — только директор
                         .requestMatchers(HttpMethod.POST, "/salaries/*/pay", "/salaries/*/delete")

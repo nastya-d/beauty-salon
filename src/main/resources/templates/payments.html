@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Оплаты</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container">
+    <h1>Оплаты</h1>
+    <div th:replace="~{fragments :: tablesNav}"></div>
+    <div th:replace="~{fragments :: filterBar(null, '')}"></div>
+
+    <table class="compact-table">
+        <tr>
+            <th>Дата</th>
+            <th>Клиент</th>
+            <th>Услуга / Мастер</th>
+            <th>Цена</th>
+            <th>Скидка</th>
+            <th>Оплачено</th>
+            <th>НДС (22%)</th>
+            <th>Способ</th>
+            <th>Действие</th>
+        </tr>
+        <tr th:each="p : ${payments}" th:with="a=${apptMap[p.appointmentId]}">
+            <td th:text="${p.paidAt != null ? #temporals.format(p.paidAt, 'dd.MM.yyyy HH:mm') : '—'}"></td>
+            <td th:text="${a != null ? a.client.fullName : '—'}"></td>
+            <td>
+                <div th:text="${a != null ? a.service.name : '—'}"></div>
+                <div class="cell-sub" th:text="${a != null ? a.master.fullName : ''}"></div>
+            </td>
+            <td class="num" th:text="${a != null ? #numbers.formatDecimal(a.priceFact, 1, 2) : '—'}"></td>
+            <td>
+                <span th:if="${p.discountPercent.signum() > 0}"
+                      th:text="${p.discountPercent + '% (-' + #numbers.formatDecimal(p.discountAmount, 1, 2) + ')'}"></span>
+                <span th:if="${p.discountPercent.signum() == 0}">—</span>
+                <div class="cell-sub" th:if="${p.discountReason != null}" th:text="${p.discountReason}"></div>
+            </td>
+            <td class="num" th:text="${#numbers.formatDecimal(p.amount, 1, 2)}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(p.vatAmount, 1, 2)}"></td>
+            <td th:text="${p.method.name() == 'cash'} ? 'Наличные' : 'Карта'"></td>
+            <td class="actions">
+                <a th:href="@{/payments/{id}/edit(id=${p.id})}">Редактировать</a>
+                <form th:action="@{/payments/{id}/cancel(id=${p.id})}" method="post" class="inline-form"
+                      onsubmit="return confirm('Отменить оплату? Визит станет неоплаченным.')">
+                    <button type="submit">Отменить</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: filterScript}"></div>
+</body>
+</html>
