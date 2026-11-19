@@ -9,7 +9,6 @@ services:
       - "3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
-      # схема БД: скрипты из db/init выполняются только при первом создании тома
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD}"]
@@ -26,9 +25,15 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/beauty_salon?serverTimezone=UTC
       DB_USER: root
       DB_PASSWORD: ${DB_ROOT_PASSWORD}
+      LDAP_ENABLED: "true"
+      LDAP_URL: ldap://openldap:389/dc=beautysalon,dc=local
+      LDAP_MANAGER_DN: cn=admin,dc=beautysalon,dc=local
+      LDAP_MANAGER_PASSWORD: ${LDAP_ADMIN_PASSWORD:-admin_password}
     depends_on:
       mysql:
         condition: service_healthy
+      openldap:
+        condition: service_started
 
   openldap:
     image: osixia/openldap:1.5.0
@@ -36,7 +41,7 @@ services:
     environment:
       LDAP_ORGANISATION: "Beauty Salon"
       LDAP_DOMAIN: "beautysalon.local"
-      LDAP_ADMIN_PASSWORD: "admin_password"
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:-admin_password}
     ports:
       - "389:389"
     volumes:

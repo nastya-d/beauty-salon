@@ -14,4 +14,18 @@ objectClass: inetOrgPerson
 uid: petrova
 cn: Петрова Мария
 sn: Петрова
-userPassword: petrova123
+userPassword: petrova456
+
+dn: uid=director,ou=people,dc=beautysalon,dc=local
+objectClass: inetOrgPerson
+uid: director
+cn: Директор
+sn: Директор
+userPassword: hash1
+
+dn: uid=petrova,ou=people,dc=beautysalon,dc=local
+objectClass: inetOrgPerson
+uid: admin
+cn: Петрова Мария
+sn: Петрова
+userPassword: hash2
