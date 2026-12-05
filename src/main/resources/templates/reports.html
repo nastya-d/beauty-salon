@@ -114,6 +114,7 @@
 
     Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
     Chart.defaults.color = '#5c4033';
+    Chart.defaults.devicePixelRatio = Math.max(window.devicePixelRatio || 1, 2);
     const PALETTE = ['#d08f52', '#a8703a', '#fbe9a8', '#7a5440', '#5f8d4e', '#4a7c9b', '#b3402e', '#c9a27a'];
 
     function showTotal(totalId, text) {

@@ -619,6 +619,16 @@ select option:hover {
     width: 100%;
     min-height: 240px;
 }
+.reports-left .chart-box-fill {
+    flex: none;
+    height: 300px;
+}
+.reports-right .chart-box-fill {
+    flex: 1 1 auto;
+    height: 0;
+    min-height: 360px;
+}
+
 .chart-box-fill canvas {
     position: absolute;
     inset: 0;

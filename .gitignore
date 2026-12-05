@@ -40,5 +40,8 @@ out/
 .env
 
 ### SQL ###
-db/init/01-schema.sql
 .idea/
+
+### Coursework extras (not part of the repo) ###
+*.docx
+diagrams/

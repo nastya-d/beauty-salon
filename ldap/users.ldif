@@ -2,30 +2,16 @@ dn: ou=people,dc=beautysalon,dc=local
 objectClass: organizationalUnit
 ou: people
 
-dn: uid=ivanova,ou=people,dc=beautysalon,dc=local
-objectClass: inetOrgPerson
-uid: ivanova
-cn: Иванова Анна
-sn: Иванова
-userPassword: ivanova123
-
-dn: uid=petrova,ou=people,dc=beautysalon,dc=local
-objectClass: inetOrgPerson
-uid: petrova
-cn: Петрова Мария
-sn: Петрова
-userPassword: petrova456
-
 dn: uid=director,ou=people,dc=beautysalon,dc=local
 objectClass: inetOrgPerson
 uid: director
-cn: Директор
-sn: Директор
+cn: Иванова Мария
+sn: Иванова
 userPassword: hash1
 
-dn: uid=petrova,ou=people,dc=beautysalon,dc=local
+dn: uid=admin,ou=people,dc=beautysalon,dc=local
 objectClass: inetOrgPerson
 uid: admin
-cn: Петрова Мария
+cn: Петрова Анна
 sn: Петрова
 userPassword: hash2
