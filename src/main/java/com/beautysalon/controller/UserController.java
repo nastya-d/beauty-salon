@@ -9,6 +9,7 @@ import com.beautysalon.util.Validators;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import com.beautysalon.service.LdapSyncException;
 
 import java.util.Comparator;
 
@@ -71,7 +72,14 @@ public class UserController {
             return "user-form";
         }
         u.setActive(true);
-        authService.setPassword(u, password);   // сохраняет пользователя вместе с хешем пароля
+        try {
+            authService.setPassword(u, password);   // пишет в LDAP и в MySQL
+        } catch (LdapSyncException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("formUser", u);
+            model.addAttribute("roles", Role.values());
+            return "user-form";
+        }
         return "redirect:/users";
     }
 
@@ -126,7 +134,14 @@ public class UserController {
             sessionService.expireSessionsOf(u.getLogin());
         }
         if (changePassword) {
-            authService.setPassword(u, newPassword);
+            try {
+                authService.setPassword(u, newPassword);
+            } catch (LdapSyncException e) {
+                model.addAttribute("error", e.getMessage() + " Остальные данные сохранены.");
+                model.addAttribute("formUser", u);
+                model.addAttribute("roles", Role.values());
+                return "user-form";
+            }
         }
         return "redirect:/users";
     }

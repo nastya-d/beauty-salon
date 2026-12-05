@@ -7,11 +7,11 @@ objectClass: inetOrgPerson
 uid: director
 cn: Иванова Мария
 sn: Иванова
-userPassword: hash1
+userPassword: dirhash1
 
 dn: uid=admin,ou=people,dc=beautysalon,dc=local
 objectClass: inetOrgPerson
 uid: admin
 cn: Петрова Анна
 sn: Петрова
-userPassword: hash2
+userPassword: admhash2

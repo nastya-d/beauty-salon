@@ -3,11 +3,14 @@ package com.beautysalon.controller;
 import com.beautysalon.entity.User;
 import com.beautysalon.repository.UserRepository;
 import com.beautysalon.service.AuthService;
+import com.beautysalon.service.LdapSyncException;
 import com.beautysalon.util.Validators;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -67,11 +70,17 @@ public class ProfileController {
         } else {
             error = Validators.checkPassword(newPassword);
         }
+        if (error == null) {
+            try {
+                authService.setPassword(u, newPassword);   // пишет в LDAP и в MySQL
+            } catch (LdapSyncException e) {
+                error = e.getMessage();
+            }
+        }
         if (error != null) {
             ra.addFlashAttribute("passwordError", error);
             return "redirect:/profile#password";
         }
-        authService.setPassword(u, newPassword);
         session.setAttribute("currentUser", u);
         ra.addFlashAttribute("passwordOk", "Пароль изменён");
         return "redirect:/profile";

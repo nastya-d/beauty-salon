@@ -88,6 +88,19 @@ UNLOCK TABLES;
 -- Table structure for table `expenses`
 --
 
+DROP TABLE IF EXISTS `recurring_expenses`;
+CREATE TABLE `recurring_expenses` (
+                                      `id` bigint NOT NULL AUTO_INCREMENT,
+                                      `category` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                                      `amount` decimal(10,2) NOT NULL,
+                                      `day_of_month` int NOT NULL DEFAULT '1',
+                                      `start_month` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                                      `comment` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                                      `is_active` tinyint(1) NOT NULL DEFAULT '1',
+                                      PRIMARY KEY (`id`),
+                                      CONSTRAINT `recurring_chk_amount` CHECK ((`amount` > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 DROP TABLE IF EXISTS `expenses`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -97,6 +110,8 @@ CREATE TABLE `expenses` (
                             `amount` decimal(10,2) NOT NULL,
                             `exp_date` date NOT NULL,
                             `comment` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                            `recurring_id` bigint DEFAULT NULL,
+                            `recurring_period` char(7) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
                             PRIMARY KEY (`id`),
                             CONSTRAINT `expenses_chk_1` CHECK ((`amount` > 0))
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -108,7 +123,7 @@ CREATE TABLE `expenses` (
 
 LOCK TABLES `expenses` WRITE;
 /*!40000 ALTER TABLE `expenses` DISABLE KEYS */;
-INSERT INTO `expenses` VALUES (1,'Аренда',30000.00,'2026-09-01','Аренда помещения'),(2,'Материалы',8000.00,'2026-09-10','Краска, лаки, расходники'),(3,'Коммуналка',5000.00,'2026-09-15',NULL),(4,'Материалы',2000.00,'2026-10-20','Пеленки');
+INSERT INTO `expenses` (`id`,`category`,`amount`,`exp_date`,`comment`) VALUES (1,'Аренда',30000.00,'2026-09-01','Аренда помещения'),(2,'Материалы',8000.00,'2026-09-10','Краска, лаки, расходники'),(3,'Коммуналка',5000.00,'2026-09-15',NULL),(4,'Материалы',2000.00,'2026-10-20','Пеленки');
 /*!40000 ALTER TABLE `expenses` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -127,7 +142,9 @@ CREATE TABLE `masters` (
                            `hired_date` date NOT NULL,
                            `is_active` tinyint(1) NOT NULL DEFAULT '1',
                            `base_salary` int NOT NULL DEFAULT '20000',
-                           PRIMARY KEY (`id`)
+                           `staff_id` bigint DEFAULT NULL,
+                           PRIMARY KEY (`id`),
+                           KEY `fk_master_staff` (`staff_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -137,7 +154,7 @@ CREATE TABLE `masters` (
 
 LOCK TABLES `masters` WRITE;
 /*!40000 ALTER TABLE `masters` DISABLE KEYS */;
-INSERT INTO `masters` VALUES (1,'Смирнова Анна','+79111111111','СПА','2024-03-01',1,20000),(2,'Козлова Елена','+79222222222','Массажит','2024-06-15',1,20000),(3,'Фёдорова Ольга','+79333333333','Косметолог','2025-01-10',1,20000),(5,'Бурмистрова Наталия','89115242349','Лапкожмякание','2026-10-16',1,20000);
+INSERT INTO `masters` (`id`,`full_name`,`phone`,`specialization`,`hired_date`,`is_active`,`base_salary`) VALUES (1,'Смирнова Анна','+79111111111','СПА','2024-03-01',1,20000),(2,'Козлова Елена','+79222222222','Массажит','2024-06-15',1,20000),(3,'Фёдорова Ольга','+79333333333','Косметолог','2025-01-10',1,20000),(5,'Бурмистрова Наталия','89115242349','Лапкожмякание','2026-10-16',1,20000);
 /*!40000 ALTER TABLE `masters` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -152,6 +169,11 @@ CREATE TABLE `payments` (
                             `id` bigint NOT NULL AUTO_INCREMENT,
                             `appointment_id` bigint NOT NULL,
                             `amount` decimal(10,2) NOT NULL,
+                            `discount_percent` decimal(5,2) NOT NULL DEFAULT '0.00',
+                            `discount_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+                            `discount_reason` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                            `vat_rate` decimal(5,2) NOT NULL DEFAULT '22.00',
+                            `vat_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
                             `method` enum('cash','card') COLLATE utf8mb4_unicode_ci NOT NULL,
                             `paid_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
                             PRIMARY KEY (`id`),
@@ -167,7 +189,7 @@ CREATE TABLE `payments` (
 
 LOCK TABLES `payments` WRITE;
 /*!40000 ALTER TABLE `payments` DISABLE KEYS */;
-INSERT INTO `payments` VALUES (1,1,1500.00,'cash','2026-09-05 10:45:00'),(2,2,1800.00,'card','2026-09-05 14:50:00'),(3,3,3500.00,'card','2026-09-08 12:10:00'),(4,4,2500.00,'cash','2026-09-10 13:00:00'),(5,5,2200.00,'card','2026-09-12 16:05:00'),(6,6,1500.00,'cash','2026-09-15 10:40:00'),(7,7,2000.00,'card','2026-09-18 13:55:00'),(8,9,1800.00,'card','2026-10-21 16:03:25'),(9,11,1500.00,'cash','2026-10-21 17:15:56'),(10,13,1500.00,'cash','2026-10-21 17:16:45'),(11,14,2500.00,'card','2026-10-21 17:28:04'),(12,15,3500.00,'cash','2026-10-21 17:29:07'),(13,16,2500.00,'cash','2026-10-21 17:30:19'),(14,10,1500.00,'cash','2026-10-29 22:20:11'),(15,18,2200.00,'cash','2026-10-29 22:20:19'),(16,21,1800.00,'cash','2026-10-29 22:35:03'),(17,19,1500.00,'cash','2026-10-29 22:37:12'),(18,23,2500.01,'card','2026-10-30 00:14:31'),(20,26,2200.00,'cash','2026-10-30 00:19:27'),(22,28,2500.00,'cash','2026-10-30 00:27:45');
+INSERT INTO `payments` (`id`,`appointment_id`,`amount`,`method`,`paid_at`) VALUES (1,1,1500.00,'cash','2026-09-05 10:45:00'),(2,2,1800.00,'card','2026-09-05 14:50:00'),(3,3,3500.00,'card','2026-09-08 12:10:00'),(4,4,2500.00,'cash','2026-09-10 13:00:00'),(5,5,2200.00,'card','2026-09-12 16:05:00'),(6,6,1500.00,'cash','2026-09-15 10:40:00'),(7,7,2000.00,'card','2026-09-18 13:55:00'),(8,9,1800.00,'card','2026-10-21 16:03:25'),(9,11,1500.00,'cash','2026-10-21 17:15:56'),(10,13,1500.00,'cash','2026-10-21 17:16:45'),(11,14,2500.00,'card','2026-10-21 17:28:04'),(12,15,3500.00,'cash','2026-10-21 17:29:07'),(13,16,2500.00,'cash','2026-10-21 17:30:19'),(14,10,1500.00,'cash','2026-10-29 22:20:11'),(15,18,2200.00,'cash','2026-10-29 22:20:19'),(16,21,1800.00,'cash','2026-10-29 22:35:03'),(17,19,1500.00,'cash','2026-10-29 22:37:12'),(18,23,2500.01,'card','2026-10-30 00:14:31'),(20,26,2200.00,'cash','2026-10-30 00:19:27'),(22,28,2500.00,'cash','2026-10-30 00:27:45');
 /*!40000 ALTER TABLE `payments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -215,6 +237,9 @@ CREATE TABLE `salaries` (
                             `paid_at` datetime DEFAULT NULL,
                             `staff_id` bigint DEFAULT NULL,
                             `bonus_percent` decimal(5,2) DEFAULT NULL,
+                            `ndfl_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+                            `net_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+                            `paid_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
                             PRIMARY KEY (`id`),
                             KEY `idx_salary_master` (`master_id`),
                             KEY `fk_salary_staff` (`staff_id`),
@@ -229,7 +254,7 @@ CREATE TABLE `salaries` (
 
 LOCK TABLES `salaries` WRITE;
 /*!40000 ALTER TABLE `salaries` DISABLE KEYS */;
-INSERT INTO `salaries` VALUES (1,1,'2026-09',20000.00,975.00,20975.00,'2026-10-21 14:14:42',NULL,NULL),(2,2,'2026-09',20000.00,800.00,20800.00,'2026-10-03 10:00:00',NULL,NULL),(3,3,'2026-09',20000.00,2700.00,22700.00,'2026-10-21 14:28:28',NULL,NULL),(4,1,'2026-10',20000.00,0.00,20000.00,'2026-10-21 14:17:18',NULL,NULL),(5,3,'2026-10',20000.00,3000.00,23000.00,'2026-10-23 13:16:36',NULL,NULL),(6,2,'2026-10',20000.00,900.00,20900.00,'2026-11-11 12:14:11',NULL,NULL),(7,5,'2026-08',20000.00,1100.00,21100.00,'2026-10-29 19:22:40',NULL,NULL),(9,1,'2026-10',0.00,1575.00,1575.00,'2026-10-29 19:37:19',NULL,NULL),(11,5,'6060-06',200000.00,1280.00,201280.00,'2026-10-29 21:19:44',NULL,NULL),(12,5,'2026-10',20000.00,2250.00,22250.00,'2026-10-29 21:25:45',NULL,NULL),(13,5,'2026-10',0.00,1125.00,1125.00,'2026-10-29 21:28:09',NULL,NULL),(14,NULL,'2026-10',30000.00,3000.00,33000.00,NULL,1,10.00),(15,3,'2026-10',0.00,0.00,0.00,NULL,NULL,NULL);
+INSERT INTO `salaries` (`id`,`master_id`,`period`,`base_amount`,`percent_amount`,`total`,`paid_at`,`staff_id`,`bonus_percent`) VALUES (1,1,'2026-09',20000.00,975.00,20975.00,'2026-10-21 14:14:42',NULL,NULL),(2,2,'2026-09',20000.00,800.00,20800.00,'2026-10-03 10:00:00',NULL,NULL),(3,3,'2026-09',20000.00,2700.00,22700.00,'2026-10-21 14:28:28',NULL,NULL),(4,1,'2026-10',20000.00,0.00,20000.00,'2026-10-21 14:17:18',NULL,NULL),(5,3,'2026-10',20000.00,3000.00,23000.00,'2026-10-23 13:16:36',NULL,NULL),(6,2,'2026-10',20000.00,900.00,20900.00,'2026-11-11 12:14:11',NULL,NULL),(7,5,'2026-08',20000.00,1100.00,21100.00,'2026-10-29 19:22:40',NULL,NULL),(12,5,'2026-10',20000.00,2250.00,22250.00,'2026-10-29 21:25:45',NULL,NULL),(14,NULL,'2026-10',30000.00,3000.00,33000.00,NULL,1,10.00);
 /*!40000 ALTER TABLE `salaries` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -335,6 +360,37 @@ UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+-- ------------------------------------------------------------------
+-- Ограничения и пересчёт полей, добавленных после загрузки данных
+-- ------------------------------------------------------------------
+
+-- визиты, которые ссылались на удалённые начисления, отвязываем
+UPDATE `appointments` SET `salary_id` = NULL WHERE `salary_id` IN (9, 11, 13, 15);
+
+-- НДС, включённый в сумму оплаты (22/122)
+UPDATE `payments`
+SET `vat_amount` = ROUND(`amount` * `vat_rate` / (100 + `vat_rate`), 2)
+WHERE `amount` > 0;
+
+-- НДФЛ 13%, сумма на руки, выплаченная сумма
+UPDATE `salaries` SET
+                      `ndfl_amount` = ROUND(`total` * 0.13, 2),
+                      `net_amount`  = `total` - ROUND(`total` * 0.13, 2),
+                      `paid_amount` = IF(`paid_at` IS NULL, 0, `total` - ROUND(`total` * 0.13, 2));
+
+ALTER TABLE `salaries`
+    ADD UNIQUE KEY `uq_salary_master_period` (`master_id`, `period`),
+    ADD UNIQUE KEY `uq_salary_staff_period` (`staff_id`, `period`);
+
+ALTER TABLE `expenses`
+    ADD UNIQUE KEY `uq_exp_recurring_period` (`recurring_id`, `recurring_period`),
+    ADD CONSTRAINT `fk_exp_recurring` FOREIGN KEY (`recurring_id`)
+        REFERENCES `recurring_expenses` (`id`) ON DELETE SET NULL;
+
+ALTER TABLE `masters`
+    ADD CONSTRAINT `fk_master_staff` FOREIGN KEY (`staff_id`)
+        REFERENCES `staff` (`id`);
+
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
